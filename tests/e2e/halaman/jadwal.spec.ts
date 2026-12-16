@@ -208,4 +208,66 @@ test.describe("Halaman Jadwal", () => {
       await expect(exerciseNames(page)).toHaveCount(50);
     });
   });
+
+  test("JADWAL-013 Kardio dengan target jarak", POSITIVE, async ({ page }) => {
+    await When("mengganti target Rabu dari Durasi ke Jarak 4,5 km", async () => {
+      await dayRow(page, "Rabu").click();
+      await andSaved(page, () =>
+        page.getByRole("group", { name: "Target kardio Rabu" }).getByRole("button", { name: "Jarak" }).click(),
+      );
+      await page.getByRole("textbox", { name: "jarak" }).fill("4,5");
+      await andSaved(page, () => page.getByRole("textbox", { name: "jarak" }).press("Enter"));
+    });
+    await Then("Hari ini memakai target 4,5 km dan bisa dicentang", async () => {
+      await page.goto("/");
+      await andSaved(page, () => page.getByRole("button", { name: "Sudah lari-jalan 4,5 km" }).click());
+    });
+    await Then("Riwayat mencatat 4,5 km kardio dan 1,5 poin, tanpa menambah menit", async () => {
+      await page.goto("/riwayat");
+      // Latihan selesai, menit kardio, km kardio, putaran otot, beruntun sekarang.
+      await expect(page.getByRole("definition")).toHaveText(["1", "0", "4,5", "0", "1"]);
+      await expect(page.getByText("1,5 poin. 1,5 poin lagi ke Mulai aktif.")).toBeVisible();
+    });
+  });
+
+  test("JADWAL-014 Jarak di luar batas", EDGE, async ({ page }) => {
+    const km = page.getByRole("textbox", { name: "jarak" });
+    await Given("target hari Rabu memakai jarak", async () => {
+      await dayRow(page, "Rabu").click();
+      await andSaved(page, () => page.getByRole("button", { name: "Jarak" }).click());
+      await expect(km).toHaveValue("3");
+    });
+    await When("mengetik jarak 500, lalu 0", async () => {
+      await km.fill("500");
+      await andSaved(page, () => km.press("Enter"));
+      await expect(km).toHaveValue("100");
+      await km.fill("0");
+      await andSaved(page, () => km.press("Enter"));
+    });
+    await Then("jaraknya jadi 100, lalu 0,5, dan tombol kurangi mati", async () => {
+      await expect(km).toHaveValue("0,5");
+      await expect(page.getByRole("button", { name: "Kurangi jarak" })).toBeDisabled();
+    });
+    await When("menekan tombol tambah", () =>
+      andSaved(page, () => page.getByRole("button", { name: "Tambah jarak" }).click()),
+    );
+    await Then("jaraknya naik 0,5 km", () => expect(km).toHaveValue("1"));
+  });
+
+  test("JADWAL-015 Jadwal lama yang belum punya target jarak", EDGE, async ({ page, account, sql }) => {
+    await Given("jadwal tersimpan sebelum ada pilihan durasi atau jarak", async () => {
+      await sql`
+        UPDATE workout.plan_versions
+        SET week = (SELECT jsonb_agg(day - 'cardioTarget' - 'km') FROM jsonb_array_elements(week) AS day)
+        WHERE user_id = ${account.id}
+      `;
+      await page.reload();
+    });
+    await Then("tetap terbaca sebagai durasi 30 menit, dan bisa diganti ke jarak 3 km", async () => {
+      await expect(dayRow(page, "Rabu")).toContainText("Lari-jalan, 30 menit");
+      await dayRow(page, "Rabu").click();
+      await andSaved(page, () => page.getByRole("button", { name: "Jarak" }).click());
+      await expect(dayRow(page, "Rabu")).toContainText("Lari-jalan, 3 km");
+    });
+  });
 });

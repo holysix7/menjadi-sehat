@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Card, LevelFigure, ProgressBar } from "@/components/atoms";
-import { formatPoints, LEVELS, type LevelNumber } from "@/lib/fitness";
-import { cn } from "@/lib/utils";
+import { LEVELS, type LevelNumber } from "@/lib/fitness";
+import { cn, formatNumber } from "@/lib/utils";
+import { ShareLevel } from "../share-level";
 import type { LevelCardProps } from "./level-card.props";
 
-export const LevelCard = ({ fitness, title }: LevelCardProps) => {
+export const LevelCard = ({ fitness, title, date }: LevelCardProps) => {
   const { points, level: current, next } = fitness;
   // Level yang sedang dilihat. null = level sekarang, jadi ikut berubah saat naik atau turun.
   const [picked, setPicked] = useState<LevelNumber | null>(null);
+  const figureRef = useRef<HTMLDivElement>(null);
   const shown = LEVELS.find((l) => l.number === picked) ?? current;
   const isCurrent = shown.number === current.number;
   const start = current.minPoints;
@@ -16,7 +18,10 @@ export const LevelCard = ({ fitness, title }: LevelCardProps) => {
   return (
     <Card aria-label={title}>
       <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-7">
-        <div className={cn("grid size-40 shrink-0 place-items-center rounded-full", shown.soft, shown.text)}>
+        <div
+          ref={figureRef}
+          className={cn("grid size-40 shrink-0 place-items-center rounded-full", shown.soft, shown.text)}
+        >
           <LevelFigure key={shown.number} level={shown.number} className="size-32" />
         </div>
         <div className="w-full min-w-0 text-center sm:text-left">
@@ -32,11 +37,19 @@ export const LevelCard = ({ fitness, title }: LevelCardProps) => {
                   barClassName={current.solid}
                 />
                 <p className="mt-2 text-sm font-semibold">
-                  {formatPoints(points)} poin.{" "}
+                  {formatNumber(points)} poin.{" "}
                   {next
-                    ? `${formatPoints(next.minPoints - points)} poin lagi ke ${next.name}.`
+                    ? `${formatNumber(next.minPoints - points)} poin lagi ke ${next.name}.`
                     : "Ini level tertinggi."}
                 </p>
+                <div className="mt-4 flex justify-center sm:justify-start">
+                  <ShareLevel
+                    getFigure={() => figureRef.current?.querySelector("svg")}
+                    level={current}
+                    points={points}
+                    date={date}
+                  />
+                </div>
               </>
             ) : (
               <p className="text-sm font-semibold">Butuh {shown.minPoints} poin.</p>
@@ -72,8 +85,8 @@ export const LevelCard = ({ fitness, title }: LevelCardProps) => {
       </div>
 
       <p className="text-muted mt-4 text-sm">
-        30 menit kardio atau 3 putaran otot = 1 poin, maksimal 2 poin sehari. Yang dihitung 28 hari terakhir, jadi level
-        bisa turun kalau lama berhenti.
+        30 menit kardio, 3 km kardio, atau 3 putaran otot = 1 poin, maksimal 2 poin sehari. Yang dihitung 28 hari
+        terakhir, jadi level bisa turun kalau lama berhenti.
       </p>
     </Card>
   );

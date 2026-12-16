@@ -1,11 +1,16 @@
 export type ActivityType = "kardio" | "otot" | "istirahat";
 
+/** Target kardio: "durasi" memakai `minutes`, "jarak" memakai `km`. */
+export type CardioTarget = "durasi" | "jarak";
+
 export type DayStatus = "done" | "partial" | "missed" | "open" | "rest";
 
 export interface DayPlan {
   type: ActivityType;
   cardioName: string; // nama kegiatan kardio, misal "Lari-jalan"
+  cardioTarget: CardioTarget;
   minutes: number;
+  km: number;
   rounds: number;
 }
 
@@ -45,5 +50,6 @@ export interface Summary {
   planned: number;
   done: number;
   minutes: number;
+  km: number;
   rounds: number;
 }

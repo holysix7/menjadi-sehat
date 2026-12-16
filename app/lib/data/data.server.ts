@@ -2,7 +2,7 @@
 // memakainya, supaya satu akun tidak bisa membaca atau mengubah data akun lain.
 import type postgres from "postgres";
 import { db } from "@/lib/db/db.server";
-import type { PlanVersion, SetChecksInput, Workout } from "@/lib/plan";
+import { DEFAULT_DAY, type PlanVersion, type SetChecksInput, type Workout } from "@/lib/plan";
 
 export async function getWorkout(userId: string): Promise<Workout> {
   const sql = db();
@@ -25,7 +25,7 @@ export async function getWorkout(userId: string): Promise<Workout> {
   ]);
   return {
     startedOn: user.startedOn,
-    versions: [...versions],
+    versions: versions.map((v) => ({ ...v, week: v.week.map((day) => ({ ...DEFAULT_DAY, ...day })) })),
     checks: Object.fromEntries(checks.map(({ date, keys }) => [date, keys])),
   };
 }

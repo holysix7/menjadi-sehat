@@ -1,6 +1,7 @@
 // Pemeriksaan isi request sebelum masuk database. Batasnya sama dengan batas di form.
 import { z } from "zod";
 import { isDateKey } from "@/lib/date";
+import { DEFAULT_DAY } from "./plan.const";
 import type { PlanVersion, SetChecksInput } from "./plan.types";
 
 const dateKey = z.string().refine(isDateKey, "Format tanggal harus YYYY-MM-DD");
@@ -12,7 +13,9 @@ export const planVersionSchema: z.ZodType<PlanVersion> = z.object({
       z.object({
         type: z.enum(["kardio", "otot", "istirahat"]),
         cardioName: z.string().max(40),
+        cardioTarget: z.enum(["durasi", "jarak"]).default(DEFAULT_DAY.cardioTarget),
         minutes: z.int().min(1).max(300),
+        km: z.number().min(0.5).max(100).default(DEFAULT_DAY.km),
         rounds: z.int().min(1).max(10),
       }),
     )

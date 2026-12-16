@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { LEVELS } from "@/lib/fitness";
 import { andSaved, loginAs } from "../support/actions";
 import { expect, TODAY, test } from "../support/fixtures";
-import { EDGE, Given, POSITIVE, Then, When } from "../support/scenario";
+import { EDGE, Given, NEGATIVE, POSITIVE, Then, When } from "../support/scenario";
 
 const YESTERDAY = "2026-12-15";
 
@@ -116,6 +116,72 @@ test.describe("Proses hitung level kebugaran", () => {
     await Then("figur level tetap tampil tapi diam", async () => {
       await expect(figure(page)).toBeVisible();
       expect(await runningAnimations(page)).toBe(0);
+    });
+  });
+
+  test("LEVEL-011 Membagikan level", POSITIVE, async ({ page, account, completeWorkouts }) => {
+    await Given("level 4 Bugar, di HP yang punya menu share", async () => {
+      await page.addInitScript(() => {
+        navigator.canShare = () => true;
+        navigator.share = async (data) => {
+          const { name, type } = data?.files?.[0] ?? {};
+          document.title = `${name} ${type}`;
+        };
+      });
+      await completeWorkouts(account, TODAY, 14);
+      await loginAs(page, account);
+      await page.goto("/riwayat");
+    });
+    const dialog = page.getByRole("dialog", { name: "Bagikan level" });
+    await When('menekan "Bagikan level"', () => page.getByRole("button", { name: "Bagikan level" }).click());
+    await Then("gambar kartu levelnya tampil dulu, ukuran 1080x1350", async () => {
+      const image = dialog.getByRole("img", { name: "Level 4 dari 5, Bugar" });
+      await expect(image).toBeVisible();
+      const size = await image.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
+      expect(size).toEqual([1080, 1350]);
+    });
+    await When('menekan "Bagikan"', () => dialog.getByRole("button", { name: "Bagikan" }).click());
+    await Then("gambar PNG dikirim ke menu share dan dialognya tertutup", async () => {
+      await expect(page).toHaveTitle(`level-4-${TODAY}.png image/png`);
+      await expect(dialog).toBeHidden();
+    });
+  });
+
+  test("LEVEL-012 Browser tanpa menu share", EDGE, async ({ page, account }) => {
+    await Given("browser tidak punya menu share, misalnya lewat http", async () => {
+      await page.addInitScript(() => Object.defineProperty(navigator, "canShare", { value: undefined }));
+      await loginAs(page, account);
+      await page.goto("/riwayat");
+    });
+    await When('menekan "Bagikan level"', () => page.getByRole("button", { name: "Bagikan level" }).click());
+    await Then('yang tersedia hanya "Simpan gambar", dan gambarnya terunduh', async () => {
+      const dialog = page.getByRole("dialog", { name: "Bagikan level" });
+      const download = page.waitForEvent("download");
+      await dialog.getByRole("link", { name: "Simpan gambar" }).click();
+      expect((await download).suggestedFilename()).toBe(`level-1-${TODAY}.png`);
+      await expect(dialog.getByRole("button", { name: "Bagikan" })).toHaveCount(0);
+    });
+  });
+
+  test("LEVEL-013 Menu share ditutup atau gagal", NEGATIVE, async ({ page, account }) => {
+    await Given("menu share ditutup tanpa memilih, lalu gagal di percobaan berikutnya", async () => {
+      await page.addInitScript(() => {
+        const errors = ["AbortError", "NotAllowedError"];
+        navigator.canShare = () => true;
+        navigator.share = () => Promise.reject(new DOMException("", errors.shift()));
+      });
+      await loginAs(page, account);
+      await page.goto("/riwayat");
+      await page.getByRole("button", { name: "Bagikan level" }).click();
+    });
+    const share = page.getByRole("dialog").getByRole("button", { name: "Bagikan" });
+    await Then("saat ditutup, tidak ada pesan error", async () => {
+      await share.click();
+      await expect(page.getByRole("alert")).toHaveCount(0);
+    });
+    await Then("saat gagal, muncul saran untuk menyimpan gambarnya", async () => {
+      await share.click();
+      await expect(page.getByRole("alert")).toContainText("Simpan gambarnya lalu bagikan manual.");
     });
   });
 });

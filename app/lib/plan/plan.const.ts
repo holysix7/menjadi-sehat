@@ -1,7 +1,16 @@
 import type { IconName } from "@/lib/icons";
 import type { ActivityType, DayPlan, DayStatus, Exercise, PlanVersion } from "./plan.types";
 
-const day = (type: ActivityType): DayPlan => ({ type, cardioName: "Lari-jalan", minutes: 30, rounds: 3 });
+/** Isi awal tiap hari. Juga mengisi kolom yang belum ada di jadwal lama, yang disimpan sebelum ada target jarak. */
+export const DEFAULT_DAY: Omit<DayPlan, "type"> = {
+  cardioName: "Lari-jalan",
+  cardioTarget: "durasi",
+  minutes: 30,
+  km: 3,
+  rounds: 3,
+};
+
+const day = (type: ActivityType): DayPlan => ({ type, ...DEFAULT_DAY });
 
 const DEFAULT_WEEK: Array<DayPlan> = [
   day("kardio"),

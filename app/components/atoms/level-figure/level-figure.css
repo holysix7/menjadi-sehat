@@ -405,6 +405,12 @@
   }
 }
 
+/* Pose diam untuk gambar yang dibagikan (lib/share) */
+.level-figure[data-still] * {
+  /* biome-ignore lint/complexity/noImportantStyles: harus mengalahkan semua animasi level */
+  animation: none !important;
+}
+
 /* Pengguna yang mematikan animasi di perangkatnya melihat pose diam. */
 @media (prefers-reduced-motion: reduce) {
   .level-figure * {

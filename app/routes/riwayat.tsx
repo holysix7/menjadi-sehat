@@ -19,6 +19,7 @@ export default function Riwayat() {
   const month = param && isDateKey(`${param}-01`) ? param : currentMonth;
   const days = monthDays(month);
   const isPast = month < currentMonth;
+  const levelDate = isPast ? days[days.length - 1] : today;
   const levelTitle = isPast ? `Level di akhir ${formatDate(days[0], { month: "long" })}` : "Level sekarang";
 
   return (
@@ -54,7 +55,7 @@ export default function Riwayat() {
           </div>
         }
       />
-      <LevelCard key={month} title={levelTitle} fitness={fitnessAt(workout, isPast ? days[days.length - 1] : today)} />
+      <LevelCard key={month} title={levelTitle} date={levelDate} fitness={fitnessAt(workout, levelDate)} />
       <MonthSummary summary={summarize(workout, days)} streak={streak(workout, today)} />
       <MonthCalendar workout={workout} today={today} days={days} />
     </div>

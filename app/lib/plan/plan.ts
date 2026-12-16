@@ -1,4 +1,5 @@
 import { addDays, weekdayIndex } from "@/lib/date";
+import { formatNumber } from "@/lib/utils";
 import { FIRST_VERSION } from "./plan.const";
 import type { Checks, DayPlan, DayStatus, Exercise, Plan, PlanVersion, Summary, Workout } from "./plan.types";
 
@@ -88,7 +89,7 @@ function roundsDone(day: DayPlan, exercises: Array<Exercise>, done: Array<string
 }
 
 export function summarize(workout: Workout, dates: Array<string>): Summary {
-  const summary: Summary = { planned: 0, done: 0, minutes: 0, rounds: 0 };
+  const summary: Summary = { planned: 0, done: 0, minutes: 0, km: 0, rounds: 0 };
   for (const date of dates) {
     const { day, exercises } = planFor(workout, date);
     if (day.type === "istirahat") continue;
@@ -96,7 +97,10 @@ export function summarize(workout: Workout, dates: Array<string>): Summary {
     const complete = done.length === taskKeys(workout, date).length;
     summary.planned++;
     if (complete) summary.done++;
-    if (complete && day.type === "kardio") summary.minutes += day.minutes;
+    if (complete && day.type === "kardio") {
+      if (day.cardioTarget === "jarak") summary.km += day.km;
+      else summary.minutes += day.minutes;
+    }
     if (day.type === "otot") summary.rounds += roundsDone(day, exercises, done);
   }
   return summary;
@@ -110,7 +114,9 @@ export function planTitle(day: DayPlan) {
 }
 
 export function planDetail(day: DayPlan) {
-  if (day.type === "kardio") return `${day.minutes} menit`;
+  if (day.type === "kardio") {
+    return day.cardioTarget === "jarak" ? `${formatNumber(day.km)} km` : `${day.minutes} menit`;
+  }
   return day.type === "otot" ? `${day.rounds} putaran` : "";
 }
 

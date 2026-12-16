@@ -2,7 +2,7 @@
 
 > Dibuat otomatis dari `tests/e2e` oleh `pnpm test:e2e:docs`. Jangan diedit langsung, ubah tesnya.
 
-82 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
+88 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
 
 Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10.00 WIB, dan akunnya baru dengan jadwal awal.
 
@@ -41,6 +41,9 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | JADWAL-010 | positif | Menghapus latihan | Diketahui sudah login dan sedang di Jadwal<br>Ketika menghapus Plank<br>Maka Plank hilang dari daftar dan dari checklist hari otot |
 | JADWAL-011 | batas | Semua latihan dihapus | Diketahui sudah login dan sedang di Jadwal<br>Diketahui hari ini diganti jadi Otot<br>Ketika menghapus keempat latihan<br>Maka hari otot tetap bisa diselesaikan dengan satu tombol |
 | JADWAL-012 | negatif | Lebih dari 50 latihan | Diketahui sudah login dan sedang di Jadwal<br>Diketahui sudah ada 50 latihan<br>Ketika menambah satu latihan lagi<br>Maka muncul pesan "Maksimal 50 latihan" dan daftarnya tetap 50 |
+| JADWAL-013 | positif | Kardio dengan target jarak | Diketahui sudah login dan sedang di Jadwal<br>Ketika mengganti target Rabu dari Durasi ke Jarak 4,5 km<br>Maka Hari ini memakai target 4,5 km dan bisa dicentang<br>Maka Riwayat mencatat 4,5 km kardio dan 1,5 poin, tanpa menambah menit |
+| JADWAL-014 | batas | Jarak di luar batas | Diketahui sudah login dan sedang di Jadwal<br>Diketahui target hari Rabu memakai jarak<br>Ketika mengetik jarak 500, lalu 0<br>Maka jaraknya jadi 100, lalu 0,5, dan tombol kurangi mati<br>Ketika menekan tombol tambah<br>Maka jaraknya naik 0,5 km |
+| JADWAL-015 | batas | Jadwal lama yang belum punya target jarak | Diketahui sudah login dan sedang di Jadwal<br>Diketahui jadwal tersimpan sebelum ada pilihan durasi atau jarak<br>Maka tetap terbaca sebagai durasi 30 menit, dan bisa diganti ke jarak 3 km |
 
 ## Halaman Masuk
 
@@ -89,7 +92,7 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | ID | Jenis | Skenario | Langkah |
 | --- | --- | --- | --- |
 | API-001 | negatif | Memanggil API tanpa login | Maka workout, plan, dan checks semuanya dijawab 401 |
-| API-002 | negatif | Mengirim data yang tidak valid | Diketahui sudah login<br>Maka checks menolak tanggal yang tidak ada, daftar kosong, dan isi yang bukan JSON<br>Maka plan menolak jadwal yang tidak 7 hari dan durasi di luar 1 sampai 300 menit |
+| API-002 | negatif | Mengirim data yang tidak valid | Diketahui sudah login<br>Maka checks menolak tanggal yang tidak ada, daftar kosong, dan isi yang bukan JSON<br>Maka plan menolak jadwal yang tidak 7 hari dan durasi atau jarak di luar batas |
 | API-003 | negatif | Mencoba mengubah data akun lain | Diketahui login sebagai Budi, dan ada akun Ani<br>Ketika Budi mengirim centangan dengan id akun Ani di dalamnya<br>Maka yang tercatat tetap akun Budi, dan data Ani tidak berubah |
 
 ## Proses database
@@ -115,6 +118,9 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | LEVEL-008 | batas | Level turun setelah berhenti latihan | Diketahui latihan penuh sampai 30 November, lalu berhenti<br>Ketika membuka Riwayat di 16 Desember<br>Maka level sekarang turun ke Rutin (10 poin)<br>Ketika membuka bulan November<br>Maka level di akhir November tetap tercatat Prima |
 | LEVEL-009 | positif | Melihat syarat dan animasi level lain | Diketahui sedang di Riwayat dengan level 1<br>Ketika mengetuk level 5<br>Maka tampil Prima dengan animasinya dan syarat 20 poin<br>Ketika mengetuk level 1<br>Maka kembali ke level sendiri |
 | LEVEL-010 | batas | Animasi dimatikan di pengaturan perangkat | Diketahui perangkat memakai mode kurangi gerakan<br>Ketika membuka Riwayat<br>Maka figur level tetap tampil tapi diam |
+| LEVEL-011 | positif | Membagikan level | Diketahui level 4 Bugar, di HP yang punya menu share<br>Ketika menekan "Bagikan level"<br>Maka gambar kartu levelnya tampil dulu, ukuran 1080x1350<br>Ketika menekan "Bagikan"<br>Maka gambar PNG dikirim ke menu share dan dialognya tertutup |
+| LEVEL-012 | batas | Browser tanpa menu share | Diketahui browser tidak punya menu share, misalnya lewat http<br>Ketika menekan "Bagikan level"<br>Maka yang tersedia hanya "Simpan gambar", dan gambarnya terunduh |
+| LEVEL-013 | negatif | Menu share ditutup atau gagal | Diketahui menu share ditutup tanpa memilih, lalu gagal di percobaan berikutnya<br>Maka saat ditutup, tidak ada pesan error<br>Maka saat gagal, muncul saran untuk menyimpan gambarnya |
 
 ## Proses muat dan simpan data
 

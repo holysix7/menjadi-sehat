@@ -26,6 +26,8 @@ test("poin sehari: penuh, sebagian, istirahat, dan batas maksimal", () => {
   expect(dayPoints(empty, "2026-12-18")).toBe(0);
   const long = withPlan({ type: "kardio", minutes: 300 });
   expect(dayPoints(complete(long, MON), MON)).toBe(2);
+  const distance = withPlan({ type: "kardio", cardioTarget: "jarak", km: 4.5 });
+  expect(dayPoints(complete(distance, MON), MON)).toBe(1.5);
 });
 
 test("belum pernah latihan = level 1, jadwal awal penuh sebulan = level tertinggi", () => {

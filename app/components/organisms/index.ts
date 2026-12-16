@@ -7,5 +7,6 @@ export * from "./month-calendar";
 export * from "./month-summary";
 export * from "./password-form";
 export * from "./profile-form";
+export * from "./share-level";
 export * from "./week-strip";
 export * from "./weekly-schedule";

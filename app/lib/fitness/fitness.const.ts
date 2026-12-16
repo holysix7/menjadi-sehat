@@ -1,7 +1,8 @@
 import type { Level } from "./fitness.types";
 
-// 30 menit kardio atau 3 putaran otot = 1 poin, jadi satu hari sesuai jadwal awal = 1 poin.
+// 30 menit kardio, 3 km kardio, atau 3 putaran otot = 1 poin, jadi satu hari sesuai jadwal awal = 1 poin.
 export const MINUTES_PER_POINT = 30;
+export const KM_PER_POINT = 3;
 export const ROUNDS_PER_POINT = 3;
 // Supaya satu hari latihan berlebihan tidak bisa menggantikan latihan rutin.
 export const MAX_POINTS_PER_DAY = 2;

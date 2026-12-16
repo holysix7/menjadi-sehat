@@ -21,9 +21,10 @@ test.describe("Proses API", () => {
         expect((await page.request.post("/api/checks", { data })).status()).toBe(400);
       }
     });
-    await Then("plan menolak jadwal yang tidak 7 hari dan durasi di luar 1 sampai 300 menit", async () => {
+    await Then("plan menolak jadwal yang tidak 7 hari dan durasi atau jarak di luar batas", async () => {
       const [monday, ...rest] = FIRST_VERSION.week;
-      for (const week of [rest, [{ ...monday, minutes: 301 }, ...rest], [{ ...monday, minutes: 0 }, ...rest]]) {
+      const invalidDays = [{ minutes: 301 }, { minutes: 0 }, { km: 0 }, { km: 101 }, { cardioTarget: "langkah" }];
+      for (const week of [rest, ...invalidDays.map((patch) => [{ ...monday, ...patch }, ...rest])]) {
         expect((await page.request.post("/api/plan", { data: { ...FIRST_VERSION, week } })).status()).toBe(400);
       }
     });

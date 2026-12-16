@@ -5,6 +5,7 @@ import {
   initialPlan,
   nextVersion,
   type PlanVersion,
+  planDetail,
   planFor,
   putVersion,
   statusOf,
@@ -13,6 +14,7 @@ import {
   taskKeys,
   type Workout,
 } from "@/lib/plan";
+import { planVersionSchema } from "@/lib/plan/plan.schema";
 
 const MON = "2026-12-14";
 const [, TUE, WED, THU, FRI, SAT, SUN] = weekOf(MON);
@@ -87,5 +89,20 @@ test("jadwal istirahat semua tidak bikin streak berputar terus", () => {
 test("ringkasan menghitung menit dan putaran yang penuh saja", () => {
   const monday = check(start(MON), MON);
   const w = check(monday, TUE, taskKeys(monday, TUE).slice(0, 5));
-  expect(summarize(w, weekOf(MON))).toEqual({ planned: 6, done: 1, minutes: 30, rounds: 1 });
+  expect(summarize(w, weekOf(MON))).toEqual({ planned: 6, done: 1, minutes: 30, km: 0, rounds: 1 });
+});
+
+test("kardio dengan target jarak dihitung dalam km, bukan menit", () => {
+  const w = edit(start(MON), MON, (v) => ({
+    ...v,
+    week: v.week.map((d) => ({ ...d, cardioTarget: "jarak" as const, km: 2.5 })),
+  }));
+  expect(planDetail(planFor(w, MON).day)).toBe("2,5 km");
+  expect(summarize(check(check(w, MON), WED), weekOf(MON))).toMatchObject({ done: 2, minutes: 0, km: 5 });
+});
+
+test("jadwal lama tanpa target kardio tetap diterima sebagai durasi", () => {
+  const { from, week, exercises } = initialPlan(MON).versions[0];
+  const oldWeek = week.map(({ type, cardioName, minutes, rounds }) => ({ type, cardioName, minutes, rounds }));
+  expect(planVersionSchema.parse({ from, week: oldWeek, exercises }).week).toEqual(week);
 });
