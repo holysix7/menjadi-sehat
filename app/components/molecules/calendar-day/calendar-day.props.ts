@@ -5,5 +5,6 @@ export interface CalendarDayProps {
   day: DayPlan;
   status: DayStatus;
   isToday: boolean;
-  to: string;
+  /** Tanpa ini tanggalnya hanya tampil, tidak bisa dibuka. */
+  to?: string;
 }

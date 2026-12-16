@@ -7,6 +7,8 @@ export default [
     route("riwayat", "routes/riwayat.tsx"),
     route("profil", "routes/profil.tsx"),
     route("admin", "routes/admin.tsx"),
+    route("pantau", "routes/pantau.tsx"),
+    route("pantau/:id", "routes/pantau-akun.tsx"),
   ]),
   route("login", "routes/login.tsx"),
   route("logout", "routes/logout.ts"),

@@ -34,7 +34,7 @@ export default function MainLayout({ loaderData }: Route.ComponentProps) {
   const saveError = useSaveError();
 
   return (
-    <AppLayout userName={loaderData.user.name}>
+    <AppLayout userName={loaderData.user.name} isAdmin={loaderData.user.isAdmin}>
       {isPending && <p className="text-muted">Memuat data...</p>}
       {error && (
         <Notice

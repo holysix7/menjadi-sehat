@@ -1,6 +1,7 @@
 // Ikon Lucide dari Iconify (https://icon-sets.iconify.design/lucide). Hanya yang tertulis
 // di sini yang masuk bundle (lihat vite.config.ts), jadi ikon tetap tampil tanpa internet.
 export const ICON_NAMES = [
+  "activity",
   "calendar-check",
   "calendar-days",
   "check",

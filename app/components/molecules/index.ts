@@ -9,5 +9,6 @@ export * from "./notice";
 export * from "./page-header";
 export * from "./segmented";
 export * from "./stepper";
+export * from "./swipe-area";
 export * from "./theme-toggle";
 export * from "./week-day";

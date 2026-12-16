@@ -6,4 +6,5 @@ export interface LevelCardProps {
   title: string;
   /** Tanggal level ini dihitung, YYYY-MM-DD. */
   date: string;
+  canShare: boolean;
 }

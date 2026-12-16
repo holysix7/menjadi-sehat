@@ -5,7 +5,7 @@ import { cn, formatNumber } from "@/lib/utils";
 import { ShareLevel } from "../share-level";
 import type { LevelCardProps } from "./level-card.props";
 
-export const LevelCard = ({ fitness, title, date }: LevelCardProps) => {
+export const LevelCard = ({ fitness, title, date, canShare }: LevelCardProps) => {
   const { points, level: current, next } = fitness;
   // Level yang sedang dilihat. null = level sekarang, jadi ikut berubah saat naik atau turun.
   const [picked, setPicked] = useState<LevelNumber | null>(null);
@@ -42,14 +42,16 @@ export const LevelCard = ({ fitness, title, date }: LevelCardProps) => {
                     ? `${formatNumber(next.minPoints - points)} poin lagi ke ${next.name}.`
                     : "Ini level tertinggi."}
                 </p>
-                <div className="mt-4 flex justify-center sm:justify-start">
-                  <ShareLevel
-                    getFigure={() => figureRef.current?.querySelector("svg")}
-                    level={current}
-                    points={points}
-                    date={date}
-                  />
-                </div>
+                {canShare && (
+                  <div className="mt-4 flex justify-center sm:justify-start">
+                    <ShareLevel
+                      getFigure={() => figureRef.current?.querySelector("svg")}
+                      level={current}
+                      points={points}
+                      date={date}
+                    />
+                  </div>
+                )}
               </>
             ) : (
               <p className="text-sm font-semibold">Butuh {shown.minPoints} poin.</p>

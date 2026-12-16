@@ -41,13 +41,14 @@ test.describe("Proses tampilan", () => {
     ["TAMPILAN-004", "tablet", 768, 1024],
     ["TAMPILAN-005", "laptop", 1280, 800],
   ] as const) {
-    test(`${id} Semua halaman muat di layar ${device}`, EDGE, async ({ page, account }) => {
-      await Given(`lebar layar ${width} piksel`, async () => {
+    test(`${id} Semua halaman muat di layar ${device}`, EDGE, async ({ page, account, createAccount }) => {
+      await Given(`lebar layar ${width} piksel, login sebagai admin supaya semua menu ada`, async () => {
         await page.setViewportSize({ width, height });
-        await loginAs(page, account);
+        await loginAs(page, await createAccount({ name: "Nama yang cukup panjang", isAdmin: true }));
       });
       await Then("tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat", async () => {
-        for (const path of ["/", "/?tanggal=2026-12-15", "/jadwal", "/riwayat", "/profil"]) {
+        const paths = ["/", "/?tanggal=2026-12-15", "/jadwal", "/riwayat", "/profil", "/admin", "/pantau"];
+        for (const path of [...paths, `/pantau/${account.id}`]) {
           await page.goto(path);
           await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
           await expect(page.getByRole("navigation", { name: "Menu utama" })).toBeInViewport({ ratio: 1 });

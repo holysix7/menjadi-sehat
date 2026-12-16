@@ -2,7 +2,7 @@
 
 > Dibuat otomatis dari `tests/e2e` oleh `pnpm test:e2e:docs`. Jangan diedit langsung, ubah tesnya.
 
-96 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
+103 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
 
 Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10.00 WIB, dan akunnya baru dengan jadwal awal.
 
@@ -70,6 +70,15 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | LOGIN-006 | batas | Membuka halaman Masuk padahal sudah login | Diketahui sudah login<br>Ketika membuka /login<br>Maka langsung diarahkan ke Hari ini |
 | LOGIN-007 | negatif | Tidak ada halaman daftar | Ketika membuka halaman Masuk<br>Maka tidak ada link daftar, dan /daftar dijawab 404 |
 
+## Halaman Pantau
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| PANTAU-001 | positif | Daftar akun lain | Diketahui login sebagai admin, dan Ani sudah menyelesaikan 4 latihan terakhir<br>Ketika membuka menu Pantau<br>Maka tampil level, latihan hari ini, dan latihan minggu ini milik Ani<br>Maka akun admin sendiri tidak ada di daftar |
+| PANTAU-002 | positif | Riwayat satu akun | Diketahui login sebagai admin, dan Ani sudah menyelesaikan 4 latihan terakhir<br>Ketika mengetuk Ani<br>Maka tampil riwayat Ani, bukan riwayat admin<br>Maka hanya bisa dilihat: tanggal tidak bisa dibuka dan level tidak bisa dibagikan<br>Ketika menggeser kalender ke kanan<br>Maka tampil November 2026 milik Ani, dan menu Pantau tetap aktif |
+| PANTAU-003 | negatif | Akun tidak ada | Diketahui login sebagai admin, dan Ani sudah menyelesaikan 4 latihan terakhir<br>Maka id yang tidak terdaftar dan id asal-asalan dijawab 404 |
+| PANTAU-004 | negatif | Akun biasa tidak bisa memantau | Diketahui login sebagai admin, dan Ani sudah menyelesaikan 4 latihan terakhir<br>Diketahui Ani, yang bukan admin, login di HP-nya<br>Maka menu Pantau tidak ada<br>Maka daftar dan riwayat admin dijawab 404, termasuk lewat permintaan data langsung |
+
 ## Halaman Profil
 
 | ID | Jenis | Skenario | Langkah |
@@ -90,9 +99,12 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | --- | --- | --- | --- |
 | RIWAYAT-001 | positif | Ringkasan bulan | Diketahui 5 latihan terakhir selesai: 3 kardio dan 2 otot<br>Ketika membuka Riwayat<br>Maka tertulis 5 latihan selesai, 90 menit kardio, 6 putaran otot, dan 5 beruntun |
 | RIWAYAT-002 | positif | Status tiap tanggal di kalender | Diketahui hari ini selesai, dan kemarin baru satu gerakan<br>Ketika membuka Riwayat<br>Maka kalender membedakan selesai, sebagian, terlewat, istirahat, dan belum dikerjakan |
-| RIWAYAT-003 | positif | Pindah bulan | Diketahui ada satu kardio selesai di 30 November<br>Maka di bulan ini tombol Bulan berikutnya mati<br>Ketika menekan Bulan sebelumnya<br>Maka tampil November 2026 dengan 1 latihan selesai<br>Ketika menekan Bulan berikutnya<br>Maka kembali ke Desember 2026 |
+| RIWAYAT-003 | positif | Pindah bulan | Diketahui ada satu kardio selesai di 30 November<br>Ketika menekan Bulan sebelumnya<br>Maka tampil November 2026 dengan 1 latihan selesai<br>Ketika menekan Bulan berikutnya dua kali<br>Maka tampil jadwal Januari 2027, dan tombol Bulan berikutnya mati |
 | RIWAYAT-004 | positif | Membuka satu tanggal dari kalender | Diketahui sedang di Riwayat<br>Ketika mengetuk tanggal 8<br>Maka checklist tanggal itu terbuka |
 | RIWAYAT-005 | negatif | Bulan di alamat tidak valid | Diketahui sudah login<br>Ketika membuka bulan ke-13<br>Maka yang tampil adalah bulan ini |
+| RIWAYAT-006 | positif | Menggeser kalender dengan jari | Diketahui sedang di Riwayat bulan Desember<br>Ketika menggeser kalender ke kanan<br>Maka tampil November 2026, dan tidak ada tanggal yang ikut terbuka<br>Ketika menggeser ke kiri dua kali<br>Maka tampil Januari 2027 |
+| RIWAYAT-007 | batas | Geseran yang tidak memindah bulan | Diketahui sedang di Riwayat bulan depan<br>Ketika menggeser ke kiri, menggeser sedikit ke kanan, dan menggulir halaman<br>Maka tetap di Januari 2027, dan kalendernya kembali ke tempat semula |
+| RIWAYAT-008 | negatif | Bulan terlalu jauh di alamat | Diketahui sudah login<br>Ketika membuka dua bulan ke depan lewat alamat<br>Maka yang tampil adalah bulan ini |
 
 ## Halaman tidak ditemukan
 
@@ -148,7 +160,7 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 
 | ID | Jenis | Skenario | Langkah |
 | --- | --- | --- | --- |
-| SESI-001 | negatif | Membuka halaman tanpa login | Maka Hari ini, Jadwal, Riwayat, Profil, dan Admin semuanya mengarah ke halaman Masuk |
+| SESI-001 | negatif | Membuka halaman tanpa login | Maka Hari ini, Jadwal, Riwayat, Profil, Admin, dan Pantau semuanya mengarah ke halaman Masuk |
 | SESI-002 | positif | Keluar dari akun | Diketahui sedang di Profil<br>Ketika menekan Keluar<br>Maka kembali ke halaman Masuk, dan halaman lain minta login lagi<br>Maka cookie lama sudah tidak berlaku walaupun dipasang lagi |
 | SESI-003 | batas | Membuka /logout lewat alamat | Diketahui sudah login<br>Ketika membuka /logout langsung<br>Maka tidak keluar, hanya kembali ke Hari ini |
 | SESI-004 | negatif | Sesi habis saat aplikasi masih terbuka | Diketahui Hari ini terbuka, lalu sesinya kedaluwarsa<br>Ketika mencentang latihan<br>Maka diarahkan ke halaman Masuk dan centangannya tidak tersimpan |
@@ -162,7 +174,7 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | --- | --- | --- | --- |
 | TAMPILAN-001 | batas | Terang dan malam mengikuti jam | Diketahui pilihan tampilan masih Otomatis<br>Maka terang dari pukul 05.00 sampai 17.59, malam di luar itu |
 | TAMPILAN-002 | positif | Memilih tampilan sendiri | Diketahui aplikasi terbuka di siang hari<br>Ketika menekan tombol tampilan sampai Malam<br>Maka tampilan malam dipakai dan tetap malam setelah dimuat ulang |
-| TAMPILAN-003 | batas | Semua halaman muat di layar HP kecil | Diketahui lebar layar 320 piksel<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
-| TAMPILAN-004 | batas | Semua halaman muat di layar tablet | Diketahui lebar layar 768 piksel<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
-| TAMPILAN-005 | batas | Semua halaman muat di layar laptop | Diketahui lebar layar 1280 piksel<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
+| TAMPILAN-003 | batas | Semua halaman muat di layar HP kecil | Diketahui lebar layar 320 piksel, login sebagai admin supaya semua menu ada<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
+| TAMPILAN-004 | batas | Semua halaman muat di layar tablet | Diketahui lebar layar 768 piksel, login sebagai admin supaya semua menu ada<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
+| TAMPILAN-005 | batas | Semua halaman muat di layar laptop | Diketahui lebar layar 1280 piksel, login sebagai admin supaya semua menu ada<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
 | TAMPILAN-006 | positif | Ikon di tab browser dan di layar utama HP | Diketahui halaman Masuk terbuka tanpa login<br>Maka tab browser memakai favicon.ico dan icon.svg, dan keduanya bisa dibuka<br>Maka layar utama iPhone memakai apple-touch-icon.png ukuran 180x180<br>Maka manifest berisi nama aplikasi, dan semua ikonnya sesuai ukuran yang tertulis |

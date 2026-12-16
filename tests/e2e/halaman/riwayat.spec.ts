@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
-import { loginAs } from "../support/actions";
+import { loginAs, swipe } from "../support/actions";
 import { expect, TODAY, test } from "../support/fixtures";
-import { Given, NEGATIVE, POSITIVE, Then, When } from "../support/scenario";
+import { EDGE, Given, NEGATIVE, POSITIVE, Then, When } from "../support/scenario";
 
 /** Urutannya: latihan selesai, menit kardio, putaran otot, beruntun sekarang. */
 const figures = (page: Page) => page.getByRole("region", { name: "Ringkasan bulan" }).getByRole("definition");
@@ -46,19 +46,22 @@ test.describe("Halaman Riwayat", () => {
       await loginAs(page, account);
       await page.goto("/riwayat");
     });
-    await Then("di bulan ini tombol Bulan berikutnya mati", async () => {
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Desember 2026");
-      await expect(page.getByRole("button", { name: "Bulan berikutnya" })).toBeDisabled();
-    });
     await When("menekan Bulan sebelumnya", () => page.getByRole("link", { name: "Bulan sebelumnya" }).click());
     await Then("tampil November 2026 dengan 1 latihan selesai", async () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("November 2026");
       await expect(figures(page).first()).toHaveText("1");
     });
-    await When("menekan Bulan berikutnya", () => page.getByRole("link", { name: "Bulan berikutnya" }).click());
-    await Then("kembali ke Desember 2026", () =>
-      expect(page.getByRole("heading", { level: 1 })).toHaveText("Desember 2026"),
-    );
+    await When("menekan Bulan berikutnya dua kali", async () => {
+      await page.getByRole("link", { name: "Bulan berikutnya" }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Desember 2026");
+      await page.getByRole("link", { name: "Bulan berikutnya" }).click();
+    });
+    await Then("tampil jadwal Januari 2027, dan tombol Bulan berikutnya mati", async () => {
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Januari 2027");
+      const name = "1 Januari, Istirahat, istirahat";
+      await expect(calendar(page).getByRole("link", { name, exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Bulan berikutnya" })).toBeDisabled();
+    });
   });
 
   test("RIWAYAT-004 Membuka satu tanggal dari kalender", POSITIVE, async ({ page, account }) => {
@@ -80,6 +83,54 @@ test.describe("Halaman Riwayat", () => {
   test("RIWAYAT-005 Bulan di alamat tidak valid", NEGATIVE, async ({ page, account }) => {
     await Given("sudah login", () => loginAs(page, account));
     await When("membuka bulan ke-13", () => page.goto("/riwayat?bulan=2026-13"));
+    await Then("yang tampil adalah bulan ini", () =>
+      expect(page.getByRole("heading", { level: 1 })).toHaveText("Desember 2026"),
+    );
+  });
+
+  test("RIWAYAT-006 Menggeser kalender dengan jari", POSITIVE, async ({ page, account }) => {
+    const title = calendar(page).getByRole("heading");
+    await Given("sedang di Riwayat bulan Desember", async () => {
+      await loginAs(page, account);
+      await page.goto("/riwayat");
+      await expect(title).toHaveText("Desember 2026");
+    });
+    await When("menggeser kalender ke kanan", () => swipe(page, calendar(page), { x: 150 }));
+    await Then("tampil November 2026, dan tidak ada tanggal yang ikut terbuka", async () => {
+      await expect(title).toHaveText("November 2026");
+      await expect(page).toHaveURL("/riwayat?bulan=2026-11");
+    });
+    await When("menggeser ke kiri dua kali", async () => {
+      await swipe(page, calendar(page), { x: -150 });
+      await expect(title).toHaveText("Desember 2026");
+      await swipe(page, calendar(page), { x: -150 });
+    });
+    await Then("tampil Januari 2027", () => expect(title).toHaveText("Januari 2027"));
+  });
+
+  test("RIWAYAT-007 Geseran yang tidak memindah bulan", EDGE, async ({ page, account }) => {
+    const title = calendar(page).getByRole("heading");
+    await Given("sedang di Riwayat bulan depan", async () => {
+      await loginAs(page, account);
+      await page.goto("/riwayat?bulan=2027-01");
+      await expect(title).toHaveText("Januari 2027");
+    });
+    await When("menggeser ke kiri, menggeser sedikit ke kanan, dan menggulir halaman", async () => {
+      await swipe(page, calendar(page), { x: -150 });
+      await swipe(page, calendar(page), { x: 40 });
+      await swipe(page, calendar(page), { x: 20, y: 200 });
+    });
+    await Then("tetap di Januari 2027, dan kalendernya kembali ke tempat semula", async () => {
+      await expect(page).toHaveURL("/riwayat?bulan=2027-01");
+      await expect(title).toHaveText("Januari 2027");
+      const transform = await title.evaluate((element) => element.parentElement?.style.transform);
+      expect(transform).toBe("");
+    });
+  });
+
+  test("RIWAYAT-008 Bulan terlalu jauh di alamat", NEGATIVE, async ({ page, account }) => {
+    await Given("sudah login", () => loginAs(page, account));
+    await When("membuka dua bulan ke depan lewat alamat", () => page.goto("/riwayat?bulan=2027-02"));
     await Then("yang tampil adalah bulan ini", () =>
       expect(page.getByRole("heading", { level: 1 })).toHaveText("Desember 2026"),
     );
