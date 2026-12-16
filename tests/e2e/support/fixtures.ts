@@ -18,7 +18,7 @@ export interface Account {
 }
 
 interface TestFixtures {
-  createAccount: (data?: { name?: string; startedOn?: string }) => Promise<Account>;
+  createAccount: (data?: { name?: string; startedOn?: string; isAdmin?: boolean }) => Promise<Account>;
   /** Akun baru dengan jadwal awal, belum pernah latihan. */
   account: Account;
   /** Perangkat lain: browser terpisah dengan cookie sendiri. */
@@ -60,11 +60,11 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
   createAccount: async ({ sql, passwordHash }, use) => {
     const json = (value: unknown) => sql.json(value as postgres.JSONValue);
-    await use(async ({ name = "Budi", startedOn = "2026-12-01" } = {}) => {
+    await use(async ({ name = "Budi", startedOn = "2026-12-01", isAdmin = false } = {}) => {
       const email = `${randomUUID()}@tes.local`;
       const [{ id }] = await sql<Array<{ id: string }>>`
-        INSERT INTO auth.users (name, email, password_hash, started_on)
-        VALUES (${name}, ${email}, ${passwordHash}, ${startedOn})
+        INSERT INTO auth.users (name, email, password_hash, started_on, is_admin)
+        VALUES (${name}, ${email}, ${passwordHash}, ${startedOn}, ${isAdmin})
         RETURNING id
       `;
       const { from, week, exercises } = FIRST_VERSION;

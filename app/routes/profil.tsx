@@ -1,4 +1,4 @@
-import { LogoutButton, PageHeader } from "@/components/molecules";
+import { AdminLink, LogoutButton, PageHeader } from "@/components/molecules";
 import { PasswordForm, ProfileForm } from "@/components/organisms";
 import { passwordSchema, profileSchema } from "@/lib/auth/auth.schema";
 import { changePassword, updateProfile } from "@/lib/auth/auth.server";
@@ -8,8 +8,8 @@ import type { Route } from "./+types/profil";
 export const meta = () => [{ title: "Profil | Menjadi Sehat" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { name, email } = await requireUser(request);
-  return { name, email };
+  const { name, email, isAdmin } = await requireUser(request);
+  return { name, email, isAdmin };
 }
 
 const fail = (message: string) => ({ ok: false, message });
@@ -37,6 +37,7 @@ export default function Profil({ loaderData }: Route.ComponentProps) {
   return (
     <div className="space-y-5">
       <PageHeader title="Profil" action={<LogoutButton />} />
+      {loaderData.isAdmin && <AdminLink />}
       <ProfileForm name={loaderData.name} email={loaderData.email} />
       <PasswordForm />
     </div>

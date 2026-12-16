@@ -2,9 +2,22 @@
 
 > Dibuat otomatis dari `tests/e2e` oleh `pnpm test:e2e:docs`. Jangan diedit langsung, ubah tesnya.
 
-88 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
+96 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
 
 Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10.00 WIB, dan akunnya baru dengan jadwal awal.
+
+## Halaman Admin
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| ADMIN-001 | positif | Membuka halaman Admin dari Profil | Diketahui sudah login sebagai admin<br>Diketahui ada akun Ani<br>Ketika menekan "Kelola akun" di Profil<br>Maka semua akun tampil, dan hanya admin yang diberi tanda |
+| ADMIN-002 | positif | Mendaftarkan akun baru | Diketahui sudah login sebagai admin<br>Ketika mengisi nama, email dengan huruf besar, dan password awal<br>Maka muncul pesan berhasil, kolomnya kosong, dan akunnya masuk daftar<br>Maka akun itu bisa login dengan jadwal awal, dan bukan admin |
+| ADMIN-003 | negatif | Email sudah terdaftar | Diketahui sudah login sebagai admin<br>Diketahui ada akun Ani<br>Ketika mendaftarkan akun lain dengan email Ani<br>Maka ditolak, isiannya tidak hilang, dan akun Ani tidak berubah |
+| ADMIN-004 | negatif | Data akun baru tidak valid | Diketahui sudah login sebagai admin<br>Diketahui pemeriksaan di browser dilewati<br>Maka server menolak nama kosong, email salah, dan password 7 karakter |
+| ADMIN-005 | positif | Mengganti password yang lupa | Diketahui sudah login sebagai admin<br>Diketahui Ani masih login di HP-nya dan sudah latihan hari ini<br>Ketika admin menyimpan password baru untuk Ani<br>Maka muncul pesan berhasil dan formnya tertutup<br>Maka HP Ani keluar, password lama ditolak, dan password baru membuka data yang sama<br>Maka admin tetap login |
+| ADMIN-006 | negatif | Password pengganti terlalu pendek | Diketahui sudah login sebagai admin<br>Ketika menyimpan password 7 karakter untuk Ani tanpa lewat pemeriksaan browser<br>Maka ditolak, formnya tetap terbuka, dan password lama Ani tetap berlaku |
+| ADMIN-007 | batas | Password admin sendiri | Diketahui sudah login sebagai admin<br>Maka di baris sendiri hanya ada tombol ke Profil<br>Ketika mengirim penggantian password sendiri langsung ke server<br>Maka password lama tetap berlaku |
+| ADMIN-008 | negatif | Akun biasa tidak bisa membuka halaman Admin | Diketahui sudah login sebagai admin<br>Diketahui Ani, yang bukan admin, login di HP-nya<br>Maka tidak ada "Kelola akun" di Profil, dan /admin dijawab 404<br>Ketika Ani mendaftarkan akun dan mengganti password admin langsung ke server<br>Maka dua-duanya ditolak dan tidak ada yang berubah |
 
 ## Halaman Hari ini
 
@@ -100,7 +113,7 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | ID | Jenis | Skenario | Langkah |
 | --- | --- | --- | --- |
 | DB-001 | batas | Migration dijalankan ulang | Ketika menjalankan db:migrate di database yang sudah lengkap<br>Maka tidak ada yang diubah, dan db:status menandai semua migration sudah jalan |
-| DB-002 | positif | Akun dari seeder bisa langsung dipakai | Ketika menjalankan db:seed<br>Maka akun pertama bisa login dengan password default dan sudah punya jadwal awal |
+| DB-002 | positif | Akun dari seeder bisa langsung dipakai | Ketika menjalankan db:seed<br>Maka akun pertama bisa login dengan password default, sudah punya jadwal awal, dan jadi satu-satunya admin |
 | DB-003 | batas | Seeder dijalankan ulang | Diketahui akun terakhir dari seeder sudah mengganti password<br>Ketika menjalankan db:seed lagi<br>Maka akun tidak dobel dan password barunya tetap berlaku |
 | DB-004 | negatif | Tabel tidak ditaruh di schema public | Maka users dan sessions ada di auth, data latihan di workout, dan public kosong |
 
@@ -135,7 +148,7 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 
 | ID | Jenis | Skenario | Langkah |
 | --- | --- | --- | --- |
-| SESI-001 | negatif | Membuka halaman tanpa login | Maka Hari ini, Jadwal, Riwayat, dan Profil semuanya mengarah ke halaman Masuk |
+| SESI-001 | negatif | Membuka halaman tanpa login | Maka Hari ini, Jadwal, Riwayat, Profil, dan Admin semuanya mengarah ke halaman Masuk |
 | SESI-002 | positif | Keluar dari akun | Diketahui sedang di Profil<br>Ketika menekan Keluar<br>Maka kembali ke halaman Masuk, dan halaman lain minta login lagi<br>Maka cookie lama sudah tidak berlaku walaupun dipasang lagi |
 | SESI-003 | batas | Membuka /logout lewat alamat | Diketahui sudah login<br>Ketika membuka /logout langsung<br>Maka tidak keluar, hanya kembali ke Hari ini |
 | SESI-004 | negatif | Sesi habis saat aplikasi masih terbuka | Diketahui Hari ini terbuka, lalu sesinya kedaluwarsa<br>Ketika mencentang latihan<br>Maka diarahkan ke halaman Masuk dan centangannya tidak tersimpan |

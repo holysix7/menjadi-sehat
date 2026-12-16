@@ -28,12 +28,12 @@ pnpm dev                     # buka http://localhost:5173
 
 ### Akun awal
 
-Aplikasi ini tidak punya halaman daftar. Akun dibuat lewat seeder di `db/seed.ts`, jadi ubah nama dan email di file itu dulu sebelum menjalankan `pnpm db:seed`.
+Aplikasi ini tidak punya halaman daftar. Akun awal dibuat lewat seeder di `db/seed.ts`, jadi ubah nama dan email di file itu dulu sebelum menjalankan `pnpm db:seed`. Akun berikutnya didaftarkan admin lewat **Profil > Kelola akun**.
 
-| Nama  | Email                      | Password    |
-| ----- | -------------------------- | ----------- |
-| Fikri | `fikri@menjadisehat.local` | `abcdedfgh` |
-| Zahra | `zahra@menjadisehat.local` | `abcdedfgh` |
+| Nama  | Email                      | Password    | Admin |
+| ----- | -------------------------- | ----------- | ----- |
+| Fikri | `fikri@menjadisehat.local` | `abcdedfgh` | ya    |
+| Zahra | `zahra@menjadisehat.local` | `abcdedfgh` | tidak |
 
 Ganti password setelah login pertama lewat menu **Profil**. Seeder aman dijalankan berulang: email yang sudah ada dilewati dan password-nya tidak direset. Tapi kalau email akun sudah diganti lewat Profil, seeder akan membuat akun baru dengan email lama.
 
@@ -70,6 +70,7 @@ Supaya ada ikonnya di layar utama iPhone, buka alamat itu di Safari, ketuk tombo
 - **Riwayat:** kalender bulanan, jumlah latihan selesai, menit kardio, putaran otot, dan hitungan latihan beruntun.
 - **Level:** lima level kebugaran yang dihitung dari riwayat, masing-masing dengan animasinya sendiri.
 - **Profil:** ubah nama, email, dan password. Ganti password mengeluarkan akun dari perangkat lain.
+- **Admin:** mendaftarkan akun baru dan mengganti password akun yang lupa. Akun itu langsung dikeluarkan dari semua perangkatnya. Hanya bisa dibuka akun admin; akun lain mendapat 404.
 - **Akun:** masuk dan keluar dengan email dan password. Tiap akun punya jadwal, checklist, dan level sendiri. Login bertahan 90 hari di tiap perangkat.
 - **Tampilan:** terang jam 05.00–18.00 dan malam di luar jam itu, atau pilih sendiri lewat tombol di kanan atas.
 
@@ -87,7 +88,7 @@ Supaya ada ikonnya di layar utama iPhone, buka alamat itu di Safari, ketuk tombo
 
 Satu putaran otot: squat 10x, push-up 8x, glute bridge 12x, plank 20 detik.
 
-Jadwal ini cukup diubah dari menu **Jadwal** di aplikasi. Nilai awalnya ada di `app/lib/plan/plan.const.ts`, dan disalin ke setiap akun baru oleh seeder.
+Jadwal ini cukup diubah dari menu **Jadwal** di aplikasi. Nilai awalnya ada di `app/lib/plan/plan.const.ts`, dan disalin ke setiap akun baru.
 
 ## Level kebugaran
 
@@ -129,7 +130,7 @@ Semua data ada di PostgreSQL, jadi isinya sama di semua perangkat yang login den
 
 | Tabel                    | Isi                                                                                  |
 | ------------------------ | ------------------------------------------------------------------------------------ |
-| `auth.users`             | Nama, email (wajib huruf kecil, unik), hash password, dan tanggal mulai              |
+| `auth.users`             | Nama, email (wajib huruf kecil, unik), hash password, tanggal mulai, dan tanda admin |
 | `auth.sessions`          | Satu baris per perangkat yang login: hash token dari cookie dan waktu kedaluwarsanya |
 | `workout.plan_versions`  | Versi jadwal tiap akun, berlaku mulai `starts_on`                                    |
 | `workout.checks`         | Centangan tiap akun, satu baris per tanggal dan hal yang dicentang                   |
@@ -150,7 +151,7 @@ React 19, TypeScript, React Router (mode framework), TanStack Query, Tailwind CS
 app/
   root.tsx              dokumen HTML, QueryClientProvider, halaman error
   routes.ts             daftar route
-  routes/               layout, home (/), jadwal, riwayat, profil, login, logout
+  routes/               layout, home (/), jadwal, riwayat, profil, admin, login, logout
     api/                workout, plan, checks (dipanggil TanStack Query)
   components/
     atoms/              button, card, icon, input, text-input, progress-bar, activity-icon, level-figure
@@ -163,7 +164,7 @@ app/
     date/               fungsi tanggal
     query/              query client, queryKeys, queryService
     fitness/            poin dan level kebugaran (fungsi murni, ada tesnya)
-    auth/               cek login, ubah profil, hash password, sesi (khusus server)
+    auth/               cek login, buat akun, ubah profil, hash password, sesi (khusus server)
     api/                cek login dan isi request untuk route /api/* (khusus server)
     data/               query jadwal dan checklist (khusus server)
     db/                 koneksi PostgreSQL (khusus server)
@@ -197,7 +198,7 @@ Komponen -> `hooks/use-workout.ts` -> `queryService` -> route `/api/*` -> `lib/d
 - Pastikan semua akun sudah mengganti password awalnya, karena password itu tertulis di repo ini.
 - Percobaan login belum dibatasi. Batasi dulu.
 - Di Supabase, schema `auth` sudah dipakai oleh Supabase sendiri dan punya tabel `users`. Ganti nama schema ini dulu kalau mau pakai Supabase.
-- Belum ada fitur lupa password.
+- Password yang lupa diganti oleh admin. Kalau admin sendiri yang lupa, belum ada jalannya dari aplikasi.
 
 ## Lisensi
 

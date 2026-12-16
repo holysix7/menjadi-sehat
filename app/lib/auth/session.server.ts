@@ -1,13 +1,14 @@
 // Sesi login disimpan di tabel sessions. Cookie hanya berisi token acak,
 // dan database hanya menyimpan hash dari token itu.
 import { createHash, randomBytes } from "node:crypto";
-import { createCookie, redirect } from "react-router";
+import { createCookie, data, redirect } from "react-router";
 import { db } from "@/lib/db/db.server";
 
 export interface User {
   id: string;
   name: string;
   email: string;
+  isAdmin: boolean;
 }
 
 const SESSION_DAYS = 90;
@@ -34,7 +35,7 @@ export async function getUser(request: Request): Promise<User | null> {
   const token = await readToken(request);
   if (!token) return null;
   const [user] = await db()<Array<User>>`
-    SELECT users.id, users.name, users.email
+    SELECT users.id, users.name, users.email, users.is_admin AS "isAdmin"
     FROM auth.sessions
     JOIN auth.users ON users.id = sessions.user_id
     WHERE sessions.token_hash = ${hashToken(token)} AND sessions.expires_at > now()
@@ -46,6 +47,13 @@ export async function getUser(request: Request): Promise<User | null> {
 export async function requireUser(request: Request) {
   const user = await getUser(request);
   if (!user) throw redirect("/login");
+  return user;
+}
+
+/** Untuk halaman Admin: akun biasa mendapat 404, seolah halamannya tidak ada. */
+export async function requireAdmin(request: Request) {
+  const user = await requireUser(request);
+  if (!user.isAdmin) throw data(null, { status: 404 });
   return user;
 }
 

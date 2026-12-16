@@ -1,3 +1,4 @@
+export * from "./admin-link";
 export * from "./calendar-day";
 export * from "./exercise-check";
 export * from "./exercise-row";

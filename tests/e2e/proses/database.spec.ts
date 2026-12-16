@@ -19,13 +19,18 @@ test.describe("Proses database", () => {
     });
   });
 
-  test("DB-002 Akun dari seeder bisa langsung dipakai", POSITIVE, async ({ page }) => {
+  test("DB-002 Akun dari seeder bisa langsung dipakai", POSITIVE, async ({ page, sql }) => {
     const emails = await When("menjalankan db:seed", async () => emailsIn(await runDbScript("seed")));
-    await Then("akun pertama bisa login dengan password default dan sudah punya jadwal awal", async () => {
-      await submitLogin(page, emails[0], DEFAULT_PASSWORD);
-      await expect(page).toHaveURL("/");
-      await expect(weekSummary(page)).toContainText("0 dari 6 latihan selesai");
-    });
+    await Then(
+      "akun pertama bisa login dengan password default, sudah punya jadwal awal, dan jadi satu-satunya admin",
+      async () => {
+        await submitLogin(page, emails[0], DEFAULT_PASSWORD);
+        await expect(page).toHaveURL("/");
+        await expect(weekSummary(page)).toContainText("0 dari 6 latihan selesai");
+        const admins = await sql`SELECT email FROM auth.users WHERE is_admin AND email = ANY(${emails})`;
+        expect(admins.map((a) => a.email)).toEqual([emails[0]]);
+      },
+    );
   });
 
   test("DB-003 Seeder dijalankan ulang", EDGE, async ({ page, sql, passwordHash }) => {

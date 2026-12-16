@@ -4,8 +4,8 @@ import { EDGE, Given, NEGATIVE, POSITIVE, Then, When } from "../support/scenario
 
 test.describe("Proses sesi login", () => {
   test("SESI-001 Membuka halaman tanpa login", NEGATIVE, async ({ page }) => {
-    await Then("Hari ini, Jadwal, Riwayat, dan Profil semuanya mengarah ke halaman Masuk", async () => {
-      for (const path of ["/", "/jadwal", "/riwayat", "/profil"]) {
+    await Then("Hari ini, Jadwal, Riwayat, Profil, dan Admin semuanya mengarah ke halaman Masuk", async () => {
+      for (const path of ["/", "/jadwal", "/riwayat", "/profil", "/admin"]) {
         await page.goto(path);
         await expect(page).toHaveURL("/login");
       }

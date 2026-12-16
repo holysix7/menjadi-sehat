@@ -6,6 +6,7 @@ export default [
     route("jadwal", "routes/jadwal.tsx"),
     route("riwayat", "routes/riwayat.tsx"),
     route("profil", "routes/profil.tsx"),
+    route("admin", "routes/admin.tsx"),
   ]),
   route("login", "routes/login.tsx"),
   route("logout", "routes/logout.ts"),
