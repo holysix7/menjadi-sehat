@@ -1,12 +1,16 @@
+import { useCallback, useState } from "react";
 import { ActivityIcon, Button, Card, Icon, ProgressBar } from "@/components/atoms";
-import { ExerciseCheck } from "@/components/molecules";
+import { Celebration, ExerciseCheck } from "@/components/molecules";
 import { useSetChecks } from "@/hooks/use-workout";
-import { ACTIVITY, doneKeys, planDetail, planFor, planTitle, roundKey, taskKeys } from "@/lib/plan";
+import { type Reward, rewardFor } from "@/lib/badge";
+import { ACTIVITY, applyChecks, doneKeys, planDetail, planFor, planTitle, roundKey, taskKeys } from "@/lib/plan";
 import { cn } from "@/lib/utils";
 import type { ChecklistProps } from "./checklist.props";
 
 export const Checklist = ({ workout, today, date }: ChecklistProps) => {
   const { mutate } = useSetChecks();
+  const [reward, setReward] = useState<Reward | null>(null);
+  const closeCelebration = useCallback(() => setReward(null), []);
   const { day, exercises } = planFor(workout, date);
   const look = ACTIVITY[day.type];
   const keys = taskKeys(workout, date);
@@ -17,6 +21,17 @@ export const Checklist = ({ workout, today, date }: ChecklistProps) => {
   const isComplete = !isRest && done.size === keys.length;
   const rounds = isDetailed ? Array.from({ length: day.rounds }, (_, i) => i + 1) : [];
   const buttonLabel = isDetailed ? "Centang semua" : `Sudah ${planTitle(day).toLowerCase()} ${planDetail(day)}`;
+
+  const toggle = (changed: Array<string>, checked: boolean) => {
+    const after = { ...workout, checks: applyChecks(workout.checks, date, changed, checked) };
+    const isFinished = checked && doneKeys(after, date).length === keys.length;
+    setReward(null);
+    mutate(
+      { date, keys: changed, checked },
+      // Dirayakan setelah benar-benar tersimpan.
+      { onSuccess: () => isFinished && setReward(rewardFor(workout, after, today)) },
+    );
+  };
 
   return (
     <Card aria-label="Checklist">
@@ -56,7 +71,7 @@ export const Checklist = ({ workout, today, date }: ChecklistProps) => {
                   exercise={exercise}
                   checked={done.has(key)}
                   disabled={isFuture}
-                  onChange={(checked) => mutate({ date, keys: [key], checked })}
+                  onChange={(checked) => toggle([key], checked)}
                 />
               );
             })}
@@ -80,12 +95,13 @@ export const Checklist = ({ workout, today, date }: ChecklistProps) => {
             look.border,
             isComplete ? [look.soft, look.text] : [look.solid, "text-on-accent"],
           )}
-          onClick={() => mutate({ date, keys, checked: !isComplete })}
+          onClick={() => toggle(keys, !isComplete)}
         >
           {isComplete && <Icon name="check" className="*:stroke-3" />}
           {isComplete ? "Selesai. Ketuk untuk batal" : buttonLabel}
         </Button>
       )}
+      <Celebration reward={reward} onClose={closeCelebration} />
     </Card>
   );
 };

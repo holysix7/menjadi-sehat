@@ -2,7 +2,7 @@
 
 > Dibuat otomatis dari `tests/e2e` oleh `pnpm test:e2e:docs`. Jangan diedit langsung, ubah tesnya.
 
-103 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
+112 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
 
 Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10.00 WIB, dan akunnya baru dengan jadwal awal.
 
@@ -105,6 +105,7 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | RIWAYAT-006 | positif | Menggeser kalender dengan jari | Diketahui sedang di Riwayat bulan Desember<br>Ketika menggeser kalender ke kanan<br>Maka tampil November 2026, dan tidak ada tanggal yang ikut terbuka<br>Ketika menggeser ke kiri dua kali<br>Maka tampil Januari 2027 |
 | RIWAYAT-007 | batas | Geseran yang tidak memindah bulan | Diketahui sedang di Riwayat bulan depan<br>Ketika menggeser ke kiri, menggeser sedikit ke kanan, dan menggulir halaman<br>Maka tetap di Januari 2027, dan kalendernya kembali ke tempat semula |
 | RIWAYAT-008 | negatif | Bulan terlalu jauh di alamat | Diketahui sudah login<br>Ketika membuka dua bulan ke depan lewat alamat<br>Maka yang tampil adalah bulan ini |
+| RIWAYAT-009 | positif | Lencana | Diketahui satu minggu penuh selesai sebulan lalu, lalu berhenti<br>Ketika membuka Riwayat<br>Maka lencana yang sudah didapat tetap ada walaupun latihannya sudah lama<br>Maka yang belum didapat menampilkan sudah sampai mana |
 
 ## Halaman tidak ditemukan
 
@@ -116,8 +117,8 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 
 | ID | Jenis | Skenario | Langkah |
 | --- | --- | --- | --- |
-| API-001 | negatif | Memanggil API tanpa login | Maka workout, plan, dan checks semuanya dijawab 401 |
-| API-002 | negatif | Mengirim data yang tidak valid | Diketahui sudah login<br>Maka checks menolak tanggal yang tidak ada, daftar kosong, dan isi yang bukan JSON<br>Maka plan menolak jadwal yang tidak 7 hari dan durasi atau jarak di luar batas |
+| API-001 | negatif | Memanggil API tanpa login | Maka workout, challenge, plan, dan checks semuanya dijawab 401 |
+| API-002 | negatif | Mengirim data yang tidak valid | Diketahui sudah login<br>Maka checks menolak tanggal yang tidak ada, daftar kosong, dan isi yang bukan JSON<br>Maka challenge menolak tanggal yang kosong atau tidak ada<br>Maka plan menolak jadwal yang tidak 7 hari dan durasi atau jarak di luar batas |
 | API-003 | negatif | Mencoba mengubah data akun lain | Diketahui login sebagai Budi, dan ada akun Ani<br>Ketika Budi mengirim centangan dengan id akun Ani di dalamnya<br>Maka yang tercatat tetap akun Budi, dan data Ani tidak berubah |
 
 ## Proses database
@@ -146,6 +147,19 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | LEVEL-011 | positif | Membagikan level | Diketahui level 4 Bugar, di HP yang punya menu share<br>Ketika menekan "Bagikan level"<br>Maka gambar kartu levelnya tampil dulu, ukuran 1080x1350<br>Ketika menekan "Bagikan"<br>Maka gambar PNG dikirim ke menu share dan dialognya tertutup |
 | LEVEL-012 | batas | Browser tanpa menu share | Diketahui browser tidak punya menu share, misalnya lewat http<br>Ketika menekan "Bagikan level"<br>Maka yang tersedia hanya "Simpan gambar", dan gambarnya terunduh |
 | LEVEL-013 | negatif | Menu share ditutup atau gagal | Diketahui menu share ditutup tanpa memilih, lalu gagal di percobaan berikutnya<br>Maka saat ditutup, tidak ada pesan error<br>Maka saat gagal, muncul saran untuk menyimpan gambarnya |
+
+## Proses motivasi
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| MOTIVASI-001 | positif | Mendapat lencana baru | Diketahui belum pernah latihan<br>Ketika menyelesaikan latihan hari ini<br>Maka muncul perayaan dengan "Lencana baru: Latihan pertama"<br>Ketika menekan "Lihat lencana"<br>Maka Riwayat terbuka langsung di bagian Lencana |
+| MOTIVASI-002 | positif | Naik level | Diketahui dua latihan terakhir selesai, jadi kurang satu poin ke level 2<br>Ketika menyelesaikan latihan hari ini<br>Maka perayaannya menyebut level baru, dan bisa ditutup |
+| MOTIVASI-003 | batas | Latihan biasa | Diketahui kemarin sudah latihan, dan hari ini tidak ada lencana atau level baru<br>Ketika menyelesaikan latihan hari ini<br>Maka muncul perayaan singkat yang hilang sendiri |
+| MOTIVASI-004 | negatif | Kapan perayaan tidak muncul | Diketahui sedang di hari otot (Selasa kemarin)<br>Ketika baru mencentang satu gerakan<br>Maka belum dirayakan<br>Ketika semua gerakan dicentang tapi gagal tersimpan<br>Maka tidak dirayakan<br>Ketika dicentang lagi dan tersimpan, lalu dibatalkan<br>Maka perayaannya ditutup |
+| MOTIVASI-005 | positif | Tantangan bareng | Diketahui Rabu, 12 Maret 2031, Ani sudah menyelesaikan 3 latihan minggu itu dan Budi 2<br>Ketika Budi membuka Hari ini<br>Maka tertulis 5 dari 10 latihan, dengan jumlah masing-masing<br>Ketika Budi menyelesaikan latihan hari ini<br>Maka tantangannya langsung jadi 6 dari 10 |
+| MOTIVASI-006 | batas | Tantangan sendiri sampai tercapai | Diketahui Minggu, 14 Maret 2032, Budi menyelesaikan 5 latihan, dan Ani sudah 5 minggu berhenti<br>Ketika Budi membuka Hari ini<br>Maka Ani tidak dihitung, dan targetnya 5 latihan sudah tercapai |
+| MOTIVASI-007 | negatif | Data akun lain di tantangan | Diketahui Budi dan Ani sama-sama aktif<br>Maka yang dikirim ke Budi hanya nama dan jumlah latihan Ani, tanpa email, jadwal, atau tanggal |
+| MOTIVASI-008 | negatif | Tantangan gagal dimuat | Diketahui server gagal mengirim tantangan<br>Ketika membuka Hari ini dan menyelesaikan latihan<br>Maka checklist tetap berfungsi, hanya kartu tantangannya yang tidak ada |
 
 ## Proses muat dan simpan data
 

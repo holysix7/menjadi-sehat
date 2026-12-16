@@ -7,8 +7,9 @@ const CHECK = { date: TODAY, keys: ["kardio"], checked: true };
 
 test.describe("Proses API", () => {
   test("API-001 Memanggil API tanpa login", NEGATIVE, async ({ request }) => {
-    await Then("workout, plan, dan checks semuanya dijawab 401", async () => {
+    await Then("workout, challenge, plan, dan checks semuanya dijawab 401", async () => {
       expect((await request.get("/api/workout")).status()).toBe(401);
+      expect((await request.get(`/api/challenge?date=${TODAY}`)).status()).toBe(401);
       expect((await request.post("/api/plan", { data: FIRST_VERSION })).status()).toBe(401);
       expect((await request.post("/api/checks", { data: CHECK })).status()).toBe(401);
     });
@@ -19,6 +20,11 @@ test.describe("Proses API", () => {
     await Then("checks menolak tanggal yang tidak ada, daftar kosong, dan isi yang bukan JSON", async () => {
       for (const data of [{ ...CHECK, date: "2026-02-31" }, { ...CHECK, keys: [] }, "bukan json"]) {
         expect((await page.request.post("/api/checks", { data })).status()).toBe(400);
+      }
+    });
+    await Then("challenge menolak tanggal yang kosong atau tidak ada", async () => {
+      for (const query of ["", "?date=2026-02-31"]) {
+        expect((await page.request.get(`/api/challenge${query}`)).status()).toBe(400);
       }
     });
     await Then("plan menolak jadwal yang tidak 7 hari dan durasi atau jarak di luar batas", async () => {

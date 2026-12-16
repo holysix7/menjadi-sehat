@@ -1,4 +1,4 @@
-import { checklist, loginAs, submitLogin, weekSummary } from "../support/actions";
+import { checklist, loginAs, submitLogin, topBar, weekSummary } from "../support/actions";
 import { expect, TODAY, test } from "../support/fixtures";
 import { EDGE, Given, NEGATIVE, POSITIVE, Then, When } from "../support/scenario";
 
@@ -85,7 +85,7 @@ test.describe("Proses sesi login", () => {
     });
     await Then("latihan Ani tetap belum selesai", async () => {
       await aniPage.goto("/");
-      await expect(aniPage.getByText("Ani", { exact: true })).toBeVisible();
+      await expect(topBar(aniPage).getByText("Ani", { exact: true })).toBeVisible();
       await expect(weekSummary(aniPage)).toContainText("0 dari 6 latihan selesai");
     });
   });
@@ -105,7 +105,7 @@ test.describe("Proses sesi login", () => {
       await submitLogin(page, ani.email);
     });
     await Then("yang tampil nama dan data Ani", async () => {
-      await expect(page.getByText("Ani", { exact: true })).toBeVisible();
+      await expect(topBar(page).getByText("Ani", { exact: true })).toBeVisible();
       await expect(weekSummary(page)).toContainText("0 dari 6 latihan selesai");
     });
   });

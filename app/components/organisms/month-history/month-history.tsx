@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/molecules";
 import { addMonths, formatDate, isDateKey, monthDays } from "@/lib/date";
 import { fitnessAt } from "@/lib/fitness";
 import { streak, summarize } from "@/lib/plan";
+import { BadgeCard } from "../badge-card";
 import { LevelCard } from "../level-card";
 import { MonthCalendar } from "../month-calendar";
 import { MonthSummary } from "../month-summary";
@@ -65,6 +66,7 @@ export const MonthHistory = ({ workout, today, ownerName }: MonthHistoryProps) =
         onPrevious={() => open(previous)}
         onNext={next ? () => open(next) : null}
       />
+      <BadgeCard workout={workout} today={today} />
     </div>
   );
 };

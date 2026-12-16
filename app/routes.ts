@@ -16,5 +16,6 @@ export default [
     route("workout", "routes/api/workout.ts"),
     route("plan", "routes/api/plan.ts"),
     route("checks", "routes/api/checks.ts"),
+    route("challenge", "routes/api/challenge.ts"),
   ]),
 ] satisfies RouteConfig;

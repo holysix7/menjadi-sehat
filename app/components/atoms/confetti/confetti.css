@@ -1,0 +1,54 @@
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -1rem;
+  width: 0.5rem;
+  height: 0.875rem;
+  border-radius: 0.125rem;
+  background: var(--brand);
+  opacity: 0;
+  animation: confetti-fall 2.2s ease-in;
+}
+
+.confetti span:nth-child(4n + 1) {
+  background: var(--kardio);
+}
+
+.confetti span:nth-child(4n + 2) {
+  background: var(--otot);
+}
+
+.confetti span:nth-child(4n + 3) {
+  background: var(--prima);
+}
+
+.confetti span:nth-child(odd) {
+  animation-duration: 1.7s;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100vh) rotate(540deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 export * from "./activity-icon";
 export * from "./button";
 export * from "./card";
+export * from "./confetti";
 export * from "./icon";
 export * from "./input";
 export * from "./level-figure";

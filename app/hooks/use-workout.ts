@@ -34,7 +34,9 @@ function useWorkoutMutation<T>(
 
     // Ambil ulang data asli setelah perubahan terakhir, supaya tidak menimpa yang masih antre.
     onSettled: () => {
-      if (queryClient.isMutating({ mutationKey: key }) === 1) return queryClient.invalidateQueries({ queryKey: key });
+      if (queryClient.isMutating({ mutationKey: key }) !== 1) return;
+      void queryClient.invalidateQueries({ queryKey: queryKeys.challenge });
+      return queryClient.invalidateQueries({ queryKey: key });
     },
   });
 }

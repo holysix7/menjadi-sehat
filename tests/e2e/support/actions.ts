@@ -25,6 +25,9 @@ export async function andSaved(page: Page, action: () => Promise<void>) {
   expect((await saved).ok()).toBe(true);
 }
 
+/** Baris atas: logo, nama akun, dan menu. */
+export const topBar = (page: Page) =>
+  page.locator("div", { has: page.getByRole("navigation", { name: "Menu utama" }) }).last();
 export const checklist = (page: Page) => page.getByRole("region", { name: "Checklist" });
 export const weekSummary = (page: Page) => page.getByRole("region", { name: "Ringkasan minggu" });
 export const menu = (page: Page, name: string) =>

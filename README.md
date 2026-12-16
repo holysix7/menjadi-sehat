@@ -69,6 +69,9 @@ Supaya ada ikonnya di layar utama iPhone, buka alamat itu di Safari, ketuk tombo
 - **Jadwal:** ubah jenis latihan, nama kegiatan kardio, durasi, dan jumlah putaran untuk tiap hari. Daftar latihan otot bisa ditambah, diubah, atau dihapus.
 - **Riwayat:** kalender bulanan yang bisa digeser ke bulan sebelumnya dan bulan depan, jumlah latihan selesai, menit kardio, putaran otot, dan hitungan latihan beruntun.
 - **Level:** lima level kebugaran yang dihitung dari riwayat, masing-masing dengan animasinya sendiri.
+- **Lencana:** 12 lencana dari jumlah latihan, latihan beruntun, minggu penuh, kardio, dan putaran otot. Dihitung dari seluruh riwayat dan tidak hilang kalau berhenti. Daftarnya ada di `app/lib/badge/badge.const.ts`.
+- **Perayaan:** muncul setelah latihan satu hari selesai, sekaligus memberi tahu lencana baru dan naik level.
+- **Tantangan mingguan:** target bersama 80% dari semua latihan di jadwal minggu itu. Pesertanya semua akun yang latihan dalam 28 hari terakhir, dan mereka bisa saling melihat nama dan jumlah latihan minggu itu.
 - **Profil:** ubah nama, email, dan password. Ganti password mengeluarkan akun dari perangkat lain.
 - **Pantau:** khusus admin. Daftar akun lain dengan level, latihan hari ini, dan latihan minggu ini. Ketuk namanya untuk melihat riwayatnya, tanpa bisa mengubah apa pun.
 - **Admin:** mendaftarkan akun baru dan mengganti password akun yang lupa. Akun itu langsung dikeluarkan dari semua perangkatnya. Hanya bisa dibuka akun admin; akun lain mendapat 404.
@@ -153,7 +156,7 @@ app/
   root.tsx              dokumen HTML, QueryClientProvider, halaman error
   routes.ts             daftar route
   routes/               layout, home (/), jadwal, riwayat, profil, admin, pantau, login, logout
-    api/                workout, plan, checks (dipanggil TanStack Query)
+    api/                workout, plan, checks, challenge (dipanggil TanStack Query)
   components/
     atoms/              button, card, icon, input, text-input, progress-bar, activity-icon, level-figure
     molecules/          stepper, segmented, week-day, exercise-check, dan lainnya
@@ -164,6 +167,8 @@ app/
     plan/               aturan jadwal, checklist, dan statistik (fungsi murni, ada tesnya)
     date/               fungsi tanggal
     query/              query client, queryKeys, queryService
+    badge/              lencana dan perayaan (fungsi murni, ada tesnya)
+    challenge/          tantangan mingguan
     fitness/            poin dan level kebugaran (fungsi murni, ada tesnya)
     auth/               cek login, buat akun, ubah profil, hash password, sesi (khusus server)
     api/                cek login dan isi request untuk route /api/* (khusus server)
@@ -189,7 +194,7 @@ Aturan yang dipakai:
 
 Komponen -> `hooks/use-workout.ts` -> `queryService` -> route `/api/*` -> `lib/data/data.server.ts` -> PostgreSQL.
 
-- `userId` selalu diambil dari sesi login di server, tidak pernah dari request. Pengecualiannya hanya halaman khusus admin (`admin`, `pantau`), yang wajib memanggil `requireAdmin` dulu. Setiap query baru di `lib/data` wajib memfilter dengan `user_id`.
+- `userId` selalu diambil dari sesi login di server, tidak pernah dari request. Pengecualiannya hanya halaman khusus admin (`admin`, `pantau`), yang wajib memanggil `requireAdmin` dulu, dan tantangan mingguan, yang hanya mengirim nama dan jumlah latihan akun lain. Setiap query baru di `lib/data` wajib memfilter dengan `user_id`.
 - File berakhiran `.server.ts` tidak bisa terbawa ke kode browser; build akan gagal kalau terimpor. Impor langsung filenya, jangan lewat `index.ts`.
 - Halaman setelah login dirender di browser, karena bergantung pada jam dan pilihan tampilan di perangkat.
 

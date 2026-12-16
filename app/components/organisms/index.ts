@@ -1,5 +1,7 @@
 export * from "./account-form";
 export * from "./account-list";
+export * from "./badge-card";
+export * from "./challenge-card";
 export * from "./checklist";
 export * from "./exercise-list";
 export * from "./level-card";

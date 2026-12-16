@@ -1,4 +1,4 @@
-import { loginAs, submitLogin } from "../support/actions";
+import { loginAs, submitLogin, topBar } from "../support/actions";
 import { expect, test } from "../support/fixtures";
 import { EDGE, Given, NEGATIVE, POSITIVE, Then, When } from "../support/scenario";
 
@@ -7,7 +7,7 @@ test.describe("Halaman Masuk", () => {
     await When("mengisi email dan password yang benar", () => submitLogin(page, account.email));
     await Then("halaman Hari ini terbuka dengan nama akun di atasnya", async () => {
       await expect(page).toHaveURL("/");
-      await expect(page.getByText(account.name, { exact: true })).toBeVisible();
+      await expect(topBar(page).getByText(account.name, { exact: true })).toBeVisible();
     });
   });
 

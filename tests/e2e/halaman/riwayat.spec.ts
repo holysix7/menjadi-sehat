@@ -135,4 +135,23 @@ test.describe("Halaman Riwayat", () => {
       expect(page.getByRole("heading", { level: 1 })).toHaveText("Desember 2026"),
     );
   });
+
+  test("RIWAYAT-009 Lencana", POSITIVE, async ({ page, account, completeWorkouts }) => {
+    const badges = page.getByRole("region", { name: "Lencana" });
+    await Given("satu minggu penuh selesai sebulan lalu, lalu berhenti", async () => {
+      await completeWorkouts(account, "2026-11-15", 6);
+      await loginAs(page, account);
+    });
+    await When("membuka Riwayat", () => page.goto("/riwayat"));
+    await Then("lencana yang sudah didapat tetap ada walaupun latihannya sudah lama", async () => {
+      await expect(badges).toContainText("2 dari 12");
+      for (const name of ["Latihan pertama", "1 minggu penuh"]) {
+        await expect(badges.getByRole("listitem").filter({ hasText: name })).toContainText("Sudah didapat");
+      }
+    });
+    await Then("yang belum didapat menampilkan sudah sampai mana", async () => {
+      await expect(badges.getByRole("listitem").filter({ hasText: "10 latihan" })).toContainText("6 dari 10");
+      await expect(badges.getByRole("listitem").filter({ hasText: "600 menit kardio" })).toContainText("90 dari 600");
+    });
+  });
 });

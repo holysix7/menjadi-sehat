@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from "react-router";
 import { buttonVariants } from "@/components/atoms";
 import { LevelBadge, PageHeader } from "@/components/molecules";
-import { Checklist, WeekStrip } from "@/components/organisms";
+import { ChallengeCard, Checklist, WeekStrip } from "@/components/organisms";
 import { useAppContext } from "@/hooks/use-app-context";
 import { formatDate, isDateKey } from "@/lib/date";
 import { fitnessAt } from "@/lib/fitness";
@@ -33,6 +33,7 @@ export default function Home() {
       />
       <WeekStrip workout={workout} today={today} date={date} />
       <Checklist workout={workout} today={today} date={date} />
+      {isToday && <ChallengeCard today={today} />}
     </div>
   );
 }
