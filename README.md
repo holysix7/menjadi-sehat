@@ -184,3 +184,7 @@ Komponen -> `hooks/use-workout.ts` -> `queryService` -> route `/api/*` -> `lib/d
 - Percobaan login belum dibatasi. Batasi dulu.
 - Di Supabase, schema `auth` sudah dipakai oleh Supabase sendiri dan punya tabel `users`. Ganti nama schema ini dulu kalau mau pakai Supabase.
 - Belum ada fitur lupa password.
+
+## Lisensi
+
+[MIT](LICENSE) © 2026 Fikri Gunawan
