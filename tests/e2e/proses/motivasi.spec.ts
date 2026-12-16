@@ -6,7 +6,7 @@ import { EDGE, Given, NEGATIVE, POSITIVE, Then, When } from "../support/scenario
 
 const YESTERDAY = "2026-12-15";
 
-const celebration = (page: Page) => page.getByRole("status", { name: "Perayaan" });
+const celebration = (page: Page) => page.getByRole("dialog", { name: "Latihan selesai" });
 const challenge = (page: Page) => page.getByRole("region", { name: "Tantangan minggu ini" });
 const finishCardio = (page: Page) =>
   andSaved(page, () => page.getByRole("button", { name: "Sudah lari-jalan 30 menit" }).click());
@@ -24,7 +24,7 @@ test.describe("Proses motivasi", () => {
       await page.goto("/");
     });
     await When("menyelesaikan latihan hari ini", () => finishCardio(page));
-    await Then('muncul perayaan dengan "Lencana baru: Latihan pertama"', async () => {
+    await Then('muncul dialog dengan "Lencana baru: Latihan pertama"', async () => {
       await expect(celebration(page)).toContainText("Latihan selesai!");
       await expect(celebration(page)).toContainText("Lencana baru: Latihan pertama");
     });
@@ -44,25 +44,29 @@ test.describe("Proses motivasi", () => {
       await page.goto("/");
     });
     await When("menyelesaikan latihan hari ini", () => finishCardio(page));
-    await Then("perayaannya menyebut level baru, dan bisa ditutup", async () => {
+    await Then("dialognya menyebut level baru, dan bisa ditutup", async () => {
       await expect(celebration(page)).toContainText("Naik ke level 2, Mulai aktif");
       await expect(celebration(page)).not.toContainText("Lencana baru");
       await celebration(page).getByRole("button", { name: "Tutup" }).click();
-      await expect(celebration(page)).toBeEmpty();
+      await expect(celebration(page)).toHaveCount(0);
     });
   });
 
-  test("MOTIVASI-003 Latihan biasa", EDGE, async ({ page, account, check }) => {
+  test("MOTIVASI-003 Latihan biasa", POSITIVE, async ({ page, account, check }) => {
     await Given("kemarin sudah latihan, dan hari ini tidak ada lencana atau level baru", async () => {
       await check(account, YESTERDAY);
       await loginAs(page, account);
       await page.goto("/");
     });
     await When("menyelesaikan latihan hari ini", () => finishCardio(page));
-    await Then("muncul perayaan singkat yang hilang sendiri", async () => {
-      await expect(celebration(page)).toHaveText("Latihan selesai!");
-      await expect(celebration(page)).toBeEmpty({ timeout: 8000 });
+    await Then("dialog tetap muncul dengan nama latihan, durasi, dan hitungan beruntun", async () => {
+      await expect(celebration(page)).toContainText("Latihan selesai!");
+      await expect(celebration(page)).toContainText("Lari-jalan");
+      await expect(celebration(page)).toContainText("30 menit, 2x beruntun");
+      await expect(celebration(page).getByRole("listitem")).toHaveCount(0);
     });
+    await When("menekan tombol kembali atau Esc", () => page.keyboard.press("Escape"));
+    await Then("dialognya tertutup", () => expect(celebration(page)).toHaveCount(0));
   });
 
   test("MOTIVASI-004 Kapan perayaan tidak muncul", NEGATIVE, async ({ page, account }) => {
@@ -73,20 +77,20 @@ test.describe("Proses motivasi", () => {
     await When("baru mencentang satu gerakan", () =>
       andSaved(page, () => page.getByRole("group", { name: "Putaran 1" }).getByText("Squat").click()),
     );
-    await Then("belum dirayakan", () => expect(celebration(page)).toBeEmpty());
+    await Then("belum dirayakan", () => expect(celebration(page)).toHaveCount(0));
     await When("semua gerakan dicentang tapi gagal tersimpan", async () => {
       await page.route("**/api/checks", (route) => route.fulfill({ status: 500, body: "" }));
       await page.getByRole("button", { name: "Centang semua" }).click();
       await expect(page.getByRole("alert")).toContainText("Perubahan terakhir belum tersimpan.");
     });
-    await Then("tidak dirayakan", () => expect(celebration(page)).toBeEmpty());
-    await When("dicentang lagi dan tersimpan, lalu dibatalkan", async () => {
+    await Then("tidak dirayakan", () => expect(celebration(page)).toHaveCount(0));
+    await When("dicentang lagi dan tersimpan, dialognya ditutup, lalu latihannya dibatalkan", async () => {
       await page.unroute("**/api/checks");
       await andSaved(page, () => page.getByRole("button", { name: "Centang semua" }).click());
-      await expect(celebration(page)).toContainText("Latihan selesai!");
+      await celebration(page).getByRole("button", { name: "Tutup" }).click();
       await andSaved(page, () => page.getByRole("button", { name: "Selesai. Ketuk untuk batal" }).click());
     });
-    await Then("perayaannya ditutup", () => expect(celebration(page)).toBeEmpty());
+    await Then("pembatalan tidak dirayakan", () => expect(celebration(page)).toHaveCount(0));
   });
 
   test("MOTIVASI-005 Tantangan bareng", POSITIVE, async ({ page, createAccount, completeWorkouts, sql }) => {
@@ -167,6 +171,57 @@ test.describe("Proses motivasi", () => {
       await expect(celebration(page)).toContainText("Latihan selesai!");
       await expect(page.getByRole("button", { name: "Selesai. Ketuk untuk batal" })).toBeVisible();
       await expect(challenge(page)).toHaveCount(0);
+    });
+  });
+
+  test("MOTIVASI-009 Membagikan latihan", POSITIVE, async ({ page, account }) => {
+    await Given("HP punya menu share, dan latihan hari ini baru selesai", async () => {
+      await page.addInitScript(() => {
+        navigator.canShare = () => true;
+        navigator.share = async (data) => {
+          const { name, type } = data?.files?.[0] ?? {};
+          document.title = `${name} ${type}`;
+        };
+      });
+      await loginAs(page, account);
+      await page.goto("/");
+      await finishCardio(page);
+    });
+    await When('menekan "Bagikan"', () => celebration(page).getByRole("button", { name: "Bagikan" }).click());
+    await Then("gambar latihannya dikirim ke menu share, dan dialognya tetap terbuka", async () => {
+      await expect(page).toHaveTitle("latihan-2026-12-16.png image/png");
+      await expect(celebration(page)).toBeVisible();
+    });
+  });
+
+  test("MOTIVASI-010 Latihan selesai tanpa menu share", EDGE, async ({ page, account }) => {
+    await Given("browser tidak punya menu share, misalnya lewat http", async () => {
+      await page.addInitScript(() => Object.defineProperty(navigator, "canShare", { value: undefined }));
+      await loginAs(page, account);
+      await page.goto("/");
+    });
+    await When("menyelesaikan latihan hari ini", () => finishCardio(page));
+    await Then('tombolnya jadi "Simpan", dan gambarnya terunduh', async () => {
+      const download = page.waitForEvent("download");
+      await celebration(page).getByRole("link", { name: "Simpan" }).click();
+      expect((await download).suggestedFilename()).toBe("latihan-2026-12-16.png");
+    });
+  });
+
+  test("MOTIVASI-011 Animasi dikurangi di pengaturan HP", EDGE, async ({ page, account }) => {
+    const animations = () =>
+      page
+        .locator(".confetti span")
+        .evaluateAll((pieces) => [...new Set(pieces.map((p) => getComputedStyle(p).animationName))]);
+    await Given("Kurangi Gerakan aktif di HP", async () => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await loginAs(page, account);
+      await page.goto("/");
+    });
+    await When("menyelesaikan latihan hari ini", () => finishCardio(page));
+    await Then("konfeti tetap tampil, tapi hanya memudar di tempat dan tidak berjatuhan", async () => {
+      await expect(page.locator(".confetti")).toBeVisible();
+      expect(await animations()).toEqual(["confetti-fade"]);
     });
   });
 });

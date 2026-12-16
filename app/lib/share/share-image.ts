@@ -1,12 +1,12 @@
-import { formatDate } from "@/lib/date";
 import { LEVELS } from "@/lib/fitness";
-import { formatNumber } from "@/lib/utils";
-import type { LevelImageInput } from "./share.types";
+import type { ShareImageInput } from "./share.types";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
 const CENTER = WIDTH / 2;
 const FIGURE_SIZE = 400;
+const TITLE_SIZE = 112;
+const TITLE_WIDTH = 860;
 
 // Gaya dari level-figure.css yang harus ikut ditulis di gambar, karena gambar SVG tidak membaca CSS halaman.
 const FIGURE_STYLES = [
@@ -55,8 +55,9 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
   return lines;
 }
 
-/** Kartu level 1080x1350 (4:5), dengan warna sesuai tampilan terang atau malam yang sedang dipakai. */
-export async function createLevelImage({ figure, level, points, date }: LevelImageInput) {
+/** Kartu 1080x1350 (4:5) untuk dibagikan, dengan warna sesuai tampilan terang atau malam yang sedang dipakai. */
+export async function createShareImage(input: ShareImageInput) {
+  const { figure, eyebrow, title, lines, ladder, footer, fileName } = input;
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -104,27 +105,28 @@ export async function createLevelImage({ figure, level, points, date }: LevelIma
   circle(CENTER, 480, 230, softColor);
   ctx.drawImage(figureImage, CENTER - FIGURE_SIZE / 2, 480 - FIGURE_SIZE / 2, FIGURE_SIZE, FIGURE_SIZE);
 
-  // Nama dan keterangan level
+  // Judul dan keterangan. Judul panjang, misal nama kegiatan kardio, dikecilkan supaya muat.
   ctx.textAlign = "center";
-  text(`Level ${level.number} dari ${LEVELS.length}`, CENTER, 776, 40, 600, color("muted"));
-  text(level.name, CENTER, 864, 112, 800, levelColor);
+  text(eyebrow, CENTER, 776, 40, 600, color("muted"));
+  ctx.font = `800 ${TITLE_SIZE}px ${fontFamily}`;
+  const titleSize = TITLE_SIZE * Math.min(1, TITLE_WIDTH / ctx.measureText(title).width);
+  text(title, CENTER, 864, titleSize, 800, levelColor);
   ctx.font = `600 38px ${fontFamily}`;
-  for (const [i, line] of wrapText(ctx, level.description, 780).entries()) {
+  for (const [i, line] of lines.flatMap((line) => wrapText(ctx, line, 780)).entries()) {
     text(line, CENTER, 970 + i * 54, 38, 600, color("ink"));
   }
 
   // Tangga level
-  for (const { number } of LEVELS) {
+  for (const { number } of ladder ? LEVELS : []) {
     const x = CENTER + (number - 3) * 104;
-    const isReached = number <= level.number;
+    const isReached = number <= (ladder ?? 0);
     circle(x, 1130, 34, isReached ? levelColor : color("sunken"));
     text(String(number), x, 1132, 34, 800, color(isReached ? "on-accent" : "muted"));
   }
 
-  const day = formatDate(date, { day: "numeric", month: "long", year: "numeric" });
-  text(`${formatNumber(points)} poin dalam 28 hari, ${day}`, CENTER, 1222, 32, 600, color("muted"));
+  text(footer, CENTER, 1222, 32, 600, color("muted"));
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Gambar gagal dibuat");
-  return new File([blob], `level-${level.number}-${date}.png`, { type: "image/png" });
+  return new File([blob], fileName, { type: "image/png" });
 }

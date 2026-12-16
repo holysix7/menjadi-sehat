@@ -1,5 +1,9 @@
-import type { LevelImageInput } from "@/lib/share";
+import type { Level } from "@/lib/fitness";
 
-export interface ShareLevelProps extends Omit<LevelImageInput, "figure"> {
+export interface ShareLevelProps {
   getFigure: () => SVGSVGElement | null | undefined;
+  level: Level;
+  points: number;
+  /** Tanggal level itu dihitung, YYYY-MM-DD. */
+  date: string;
 }

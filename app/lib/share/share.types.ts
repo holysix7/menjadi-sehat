@@ -1,10 +1,14 @@
-import type { Level } from "@/lib/fitness";
+import type { LevelNumber } from "@/lib/fitness";
 
-export interface LevelImageInput {
+export interface ShareImageInput {
   /** Figur level yang sedang tampil di halaman. Warna kartunya diambil dari figur dan lingkaran di belakangnya. */
   figure: SVGSVGElement;
-  level: Level;
-  points: number;
-  /** Tanggal level itu dihitung, YYYY-MM-DD. */
-  date: string;
+  /** Tulisan kecil di atas judul. */
+  eyebrow: string;
+  title: string;
+  lines: Array<string>;
+  /** Diisi kalau tangga level ikut digambar. */
+  ladder?: LevelNumber;
+  footer: string;
+  fileName: string;
 }

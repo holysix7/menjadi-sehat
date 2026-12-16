@@ -4,6 +4,7 @@ export * from "./badge-card";
 export * from "./challenge-card";
 export * from "./checklist";
 export * from "./exercise-list";
+export * from "./finish-dialog";
 export * from "./level-card";
 export * from "./login-form";
 export * from "./main-nav";

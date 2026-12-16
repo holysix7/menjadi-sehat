@@ -20,7 +20,6 @@ export const ICON_NAMES = [
   "medal",
   "minus",
   "moon",
-  "party-popper",
   "plus",
   "route",
   "share-2",

@@ -1,16 +1,16 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { ActivityIcon, Button, Card, Icon, ProgressBar } from "@/components/atoms";
-import { Celebration, ExerciseCheck } from "@/components/molecules";
+import { ExerciseCheck } from "@/components/molecules";
 import { useSetChecks } from "@/hooks/use-workout";
-import { type Reward, rewardFor } from "@/lib/badge";
+import { rewardFor } from "@/lib/badge";
 import { ACTIVITY, applyChecks, doneKeys, planDetail, planFor, planTitle, roundKey, taskKeys } from "@/lib/plan";
 import { cn } from "@/lib/utils";
+import { FinishDialog, type FinishDialogProps } from "../finish-dialog";
 import type { ChecklistProps } from "./checklist.props";
 
 export const Checklist = ({ workout, today, date }: ChecklistProps) => {
   const { mutate } = useSetChecks();
-  const [reward, setReward] = useState<Reward | null>(null);
-  const closeCelebration = useCallback(() => setReward(null), []);
+  const [finished, setFinished] = useState<Omit<FinishDialogProps, "onClose"> | null>(null);
   const { day, exercises } = planFor(workout, date);
   const look = ACTIVITY[day.type];
   const keys = taskKeys(workout, date);
@@ -25,11 +25,13 @@ export const Checklist = ({ workout, today, date }: ChecklistProps) => {
   const toggle = (changed: Array<string>, checked: boolean) => {
     const after = { ...workout, checks: applyChecks(workout.checks, date, changed, checked) };
     const isFinished = checked && doneKeys(after, date).length === keys.length;
-    setReward(null);
     mutate(
       { date, keys: changed, checked },
       // Dirayakan setelah benar-benar tersimpan.
-      { onSuccess: () => isFinished && setReward(rewardFor(workout, after, today)) },
+      {
+        onSuccess: () =>
+          isFinished && setFinished({ workout: after, today, date, reward: rewardFor(workout, after, today) }),
+      },
     );
   };
 
@@ -101,7 +103,7 @@ export const Checklist = ({ workout, today, date }: ChecklistProps) => {
           {isComplete ? "Selesai. Ketuk untuk batal" : buttonLabel}
         </Button>
       )}
-      <Celebration reward={reward} onClose={closeCelebration} />
+      {finished && <FinishDialog {...finished} onClose={() => setFinished(null)} />}
     </Card>
   );
 };

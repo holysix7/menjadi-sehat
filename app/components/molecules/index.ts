@@ -1,7 +1,6 @@
 export * from "./admin-link";
 export * from "./badge-item";
 export * from "./calendar-day";
-export * from "./celebration";
 export * from "./exercise-check";
 export * from "./exercise-row";
 export * from "./form-field";

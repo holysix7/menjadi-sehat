@@ -14,7 +14,7 @@
   border-radius: 0.125rem;
   background: var(--brand);
   opacity: 0;
-  animation: confetti-fall 2.2s ease-in;
+  animation: confetti-fall var(--fall-duration) ease-in;
 }
 
 .confetti span:nth-child(4n + 1) {
@@ -30,7 +30,7 @@
 }
 
 .confetti span:nth-child(odd) {
-  animation-duration: 1.7s;
+  height: 0.5rem;
 }
 
 @keyframes confetti-fall {
@@ -47,8 +47,18 @@
   }
 }
 
+/* Pengguna yang mematikan animasi: tidak berjatuhan, hanya muncul lalu memudar di tempat. */
 @media (prefers-reduced-motion: reduce) {
-  .confetti {
-    display: none;
+  .confetti span {
+    top: var(--rest-top);
+    animation-name: confetti-fade;
+    animation-duration: 2.5s;
+  }
+}
+
+@keyframes confetti-fade {
+  30%,
+  60% {
+    opacity: 1;
   }
 }

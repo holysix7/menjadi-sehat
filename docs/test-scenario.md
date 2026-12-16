@@ -2,7 +2,7 @@
 
 > Dibuat otomatis dari `tests/e2e` oleh `pnpm test:e2e:docs`. Jangan diedit langsung, ubah tesnya.
 
-112 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
+115 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
 
 Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10.00 WIB, dan akunnya baru dengan jadwal awal.
 
@@ -152,14 +152,17 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 
 | ID | Jenis | Skenario | Langkah |
 | --- | --- | --- | --- |
-| MOTIVASI-001 | positif | Mendapat lencana baru | Diketahui belum pernah latihan<br>Ketika menyelesaikan latihan hari ini<br>Maka muncul perayaan dengan "Lencana baru: Latihan pertama"<br>Ketika menekan "Lihat lencana"<br>Maka Riwayat terbuka langsung di bagian Lencana |
-| MOTIVASI-002 | positif | Naik level | Diketahui dua latihan terakhir selesai, jadi kurang satu poin ke level 2<br>Ketika menyelesaikan latihan hari ini<br>Maka perayaannya menyebut level baru, dan bisa ditutup |
-| MOTIVASI-003 | batas | Latihan biasa | Diketahui kemarin sudah latihan, dan hari ini tidak ada lencana atau level baru<br>Ketika menyelesaikan latihan hari ini<br>Maka muncul perayaan singkat yang hilang sendiri |
-| MOTIVASI-004 | negatif | Kapan perayaan tidak muncul | Diketahui sedang di hari otot (Selasa kemarin)<br>Ketika baru mencentang satu gerakan<br>Maka belum dirayakan<br>Ketika semua gerakan dicentang tapi gagal tersimpan<br>Maka tidak dirayakan<br>Ketika dicentang lagi dan tersimpan, lalu dibatalkan<br>Maka perayaannya ditutup |
+| MOTIVASI-001 | positif | Mendapat lencana baru | Diketahui belum pernah latihan<br>Ketika menyelesaikan latihan hari ini<br>Maka muncul dialog dengan "Lencana baru: Latihan pertama"<br>Ketika menekan "Lihat lencana"<br>Maka Riwayat terbuka langsung di bagian Lencana |
+| MOTIVASI-002 | positif | Naik level | Diketahui dua latihan terakhir selesai, jadi kurang satu poin ke level 2<br>Ketika menyelesaikan latihan hari ini<br>Maka dialognya menyebut level baru, dan bisa ditutup |
+| MOTIVASI-003 | positif | Latihan biasa | Diketahui kemarin sudah latihan, dan hari ini tidak ada lencana atau level baru<br>Ketika menyelesaikan latihan hari ini<br>Maka dialog tetap muncul dengan nama latihan, durasi, dan hitungan beruntun<br>Ketika menekan tombol kembali atau Esc<br>Maka dialognya tertutup |
+| MOTIVASI-004 | negatif | Kapan perayaan tidak muncul | Diketahui sedang di hari otot (Selasa kemarin)<br>Ketika baru mencentang satu gerakan<br>Maka belum dirayakan<br>Ketika semua gerakan dicentang tapi gagal tersimpan<br>Maka tidak dirayakan<br>Ketika dicentang lagi dan tersimpan, dialognya ditutup, lalu latihannya dibatalkan<br>Maka pembatalan tidak dirayakan |
 | MOTIVASI-005 | positif | Tantangan bareng | Diketahui Rabu, 12 Maret 2031, Ani sudah menyelesaikan 3 latihan minggu itu dan Budi 2<br>Ketika Budi membuka Hari ini<br>Maka tertulis 5 dari 10 latihan, dengan jumlah masing-masing<br>Ketika Budi menyelesaikan latihan hari ini<br>Maka tantangannya langsung jadi 6 dari 10 |
 | MOTIVASI-006 | batas | Tantangan sendiri sampai tercapai | Diketahui Minggu, 14 Maret 2032, Budi menyelesaikan 5 latihan, dan Ani sudah 5 minggu berhenti<br>Ketika Budi membuka Hari ini<br>Maka Ani tidak dihitung, dan targetnya 5 latihan sudah tercapai |
 | MOTIVASI-007 | negatif | Data akun lain di tantangan | Diketahui Budi dan Ani sama-sama aktif<br>Maka yang dikirim ke Budi hanya nama dan jumlah latihan Ani, tanpa email, jadwal, atau tanggal |
 | MOTIVASI-008 | negatif | Tantangan gagal dimuat | Diketahui server gagal mengirim tantangan<br>Ketika membuka Hari ini dan menyelesaikan latihan<br>Maka checklist tetap berfungsi, hanya kartu tantangannya yang tidak ada |
+| MOTIVASI-009 | positif | Membagikan latihan | Diketahui HP punya menu share, dan latihan hari ini baru selesai<br>Ketika menekan "Bagikan"<br>Maka gambar latihannya dikirim ke menu share, dan dialognya tetap terbuka |
+| MOTIVASI-010 | batas | Latihan selesai tanpa menu share | Diketahui browser tidak punya menu share, misalnya lewat http<br>Ketika menyelesaikan latihan hari ini<br>Maka tombolnya jadi "Simpan", dan gambarnya terunduh |
+| MOTIVASI-011 | batas | Animasi dikurangi di pengaturan HP | Diketahui Kurangi Gerakan aktif di HP<br>Ketika menyelesaikan latihan hari ini<br>Maka konfeti tetap tampil, tapi hanya memudar di tempat dan tidak berjatuhan |
 
 ## Proses muat dan simpan data
 

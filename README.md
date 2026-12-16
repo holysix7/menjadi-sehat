@@ -70,7 +70,7 @@ Supaya ada ikonnya di layar utama iPhone, buka alamat itu di Safari, ketuk tombo
 - **Riwayat:** kalender bulanan yang bisa digeser ke bulan sebelumnya dan bulan depan, jumlah latihan selesai, menit kardio, putaran otot, dan hitungan latihan beruntun.
 - **Level:** lima level kebugaran yang dihitung dari riwayat, masing-masing dengan animasinya sendiri.
 - **Lencana:** 12 lencana dari jumlah latihan, latihan beruntun, minggu penuh, kardio, dan putaran otot. Dihitung dari seluruh riwayat dan tidak hilang kalau berhenti. Daftarnya ada di `app/lib/badge/badge.const.ts`.
-- **Perayaan:** muncul setelah latihan satu hari selesai, sekaligus memberi tahu lencana baru dan naik level.
+- **Perayaan:** setelah latihan satu hari selesai, muncul dialog dengan konfeti, lencana baru, dan naik level. Latihannya bisa dibagikan sebagai gambar. Kalau Kurangi Gerakan aktif di HP, konfetinya hanya memudar di tempat.
 - **Tantangan mingguan:** target bersama 80% dari semua latihan di jadwal minggu itu. Pesertanya semua akun yang latihan dalam 28 hari terakhir, dan mereka bisa saling melihat nama dan jumlah latihan minggu itu.
 - **Profil:** ubah nama, email, dan password. Ganti password mengeluarkan akun dari perangkat lain.
 - **Pantau:** khusus admin. Daftar akun lain dengan level, latihan hari ini, dan latihan minggu ini. Ketuk namanya untuk melihat riwayatnya, tanpa bisa mengubah apa pun.
@@ -167,7 +167,7 @@ app/
     plan/               aturan jadwal, checklist, dan statistik (fungsi murni, ada tesnya)
     date/               fungsi tanggal
     query/              query client, queryKeys, queryService
-    badge/              lencana dan perayaan (fungsi murni, ada tesnya)
+    badge/              lencana dan hadiah (fungsi murni, ada tesnya)
     challenge/          tantangan mingguan
     fitness/            poin dan level kebugaran (fungsi murni, ada tesnya)
     auth/               cek login, buat akun, ubah profil, hash password, sesi (khusus server)
