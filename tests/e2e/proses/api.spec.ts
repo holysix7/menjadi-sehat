@@ -39,8 +39,8 @@ test.describe("Proses API", () => {
       expect((await page.request.post("/api/checks", { data })).ok()).toBe(true);
     });
     await Then("yang tercatat tetap akun Budi, dan data Ani tidak berubah", async () => {
-      expect(await sql`SELECT 1 FROM checks WHERE user_id = ${account.id}`).toHaveLength(1);
-      expect(await sql`SELECT 1 FROM checks WHERE user_id = ${other.id}`).toHaveLength(0);
+      expect(await sql`SELECT 1 FROM workout.checks WHERE user_id = ${account.id}`).toHaveLength(1);
+      expect(await sql`SELECT 1 FROM workout.checks WHERE user_id = ${other.id}`).toHaveLength(0);
     });
   });
 });

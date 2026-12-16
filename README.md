@@ -113,12 +113,15 @@ pnpm exec playwright show-report                     # lihat hasil, termasuk scr
 
 Semua data ada di PostgreSQL, jadi isinya sama di semua perangkat yang login dengan akun yang sama.
 
-| Tabel           | Isi                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `users`         | Nama, email (wajib huruf kecil, unik), hash password, dan tanggal mulai              |
-| `sessions`      | Satu baris per perangkat yang login: hash token dari cookie dan waktu kedaluwarsanya |
-| `plan_versions` | Versi jadwal tiap akun, berlaku mulai `starts_on`                                    |
-| `checks`        | Centangan tiap akun, satu baris per tanggal dan hal yang dicentang                   |
+| Tabel                    | Isi                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `auth.users`             | Nama, email (wajib huruf kecil, unik), hash password, dan tanggal mulai              |
+| `auth.sessions`          | Satu baris per perangkat yang login: hash token dari cookie dan waktu kedaluwarsanya |
+| `workout.plan_versions`  | Versi jadwal tiap akun, berlaku mulai `starts_on`                                    |
+| `workout.checks`         | Centangan tiap akun, satu baris per tanggal dan hal yang dicentang                   |
+| `meta.schema_migrations` | Migration yang sudah dijalankan                                                      |
+
+Schema `public` sengaja tidak dipakai. Di query dan migration, tulis tabel lengkap dengan schema-nya.
 
 - Perubahan jadwal berlaku mulai hari itu. Jadwal lama tetap disimpan, jadi riwayat tidak ikut berubah.
 - Daftar latihan otot dipakai bersama oleh semua hari otot dalam satu akun.
@@ -179,4 +182,5 @@ Komponen -> `hooks/use-workout.ts` -> `queryService` -> route `/api/*` -> `lib/d
 - Pakai HTTPS. Cookie login otomatis jadi `secure` kalau hosting mengirim header `x-forwarded-proto`.
 - Pastikan semua akun sudah mengganti password awalnya, karena password itu tertulis di repo ini.
 - Percobaan login belum dibatasi. Batasi dulu.
+- Di Supabase, schema `auth` sudah dipakai oleh Supabase sendiri dan punya tabel `users`. Ganti nama schema ini dulu kalau mau pakai Supabase.
 - Belum ada fitur lupa password.

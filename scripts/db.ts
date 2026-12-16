@@ -6,8 +6,9 @@
 //   pnpm db:new <nama>    buat file migration baru kosong
 //
 // Migration = file .sql di db/migrations, dijalankan urut nama file, masing-masing di dalam
-// satu transaksi. Riwayatnya ada di tabel schema_migrations. Jangan ubah file yang sudah
-// dijalankan, buat file baru untuk perubahan berikutnya.
+// satu transaksi. Riwayatnya ada di tabel meta.schema_migrations. Jangan ubah file yang sudah
+// dijalankan, buat file baru untuk perubahan berikutnya. Tabel selalu ditulis lengkap dengan
+// schema-nya (auth.users, workout.checks), jangan ditaruh di public.
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -29,13 +30,16 @@ async function migrate() {
   const sql = await db().reserve();
   try {
     await sql`SELECT pg_advisory_lock(${LOCK_ID})`;
+    await sql`CREATE SCHEMA IF NOT EXISTS meta`;
+    // Database lama menyimpan riwayatnya di public.
+    await sql`ALTER TABLE IF EXISTS public.schema_migrations SET SCHEMA meta`;
     await sql`
-      CREATE TABLE IF NOT EXISTS schema_migrations (
+      CREATE TABLE IF NOT EXISTS meta.schema_migrations (
         name        text PRIMARY KEY,
         applied_at  timestamptz NOT NULL DEFAULT now()
       )
     `;
-    const applied = new Set((await sql`SELECT name FROM schema_migrations`).map((row) => row.name));
+    const applied = new Set((await sql`SELECT name FROM meta.schema_migrations`).map((row) => row.name));
     const pending = files.filter((f) => !applied.has(f));
 
     for (const file of pending) {
@@ -44,7 +48,7 @@ async function migrate() {
       await sql`BEGIN`;
       try {
         await sql.unsafe(content);
-        await sql`INSERT INTO schema_migrations (name) VALUES (${file})`;
+        await sql`INSERT INTO meta.schema_migrations (name) VALUES (${file})`;
         await sql`COMMIT`;
       } catch (error) {
         console.log("gagal, dibatalkan");
@@ -64,9 +68,9 @@ async function migrate() {
 async function status() {
   const sql = db();
   const [info] = await sql`
-    SELECT current_database() AS name, to_regclass('schema_migrations') IS NOT NULL AS "hasHistory"
+    SELECT current_database() AS name, to_regclass('meta.schema_migrations') IS NOT NULL AS "hasHistory"
   `;
-  const rows = info.hasHistory ? await sql`SELECT name FROM schema_migrations` : [];
+  const rows = info.hasHistory ? await sql`SELECT name FROM meta.schema_migrations` : [];
   const applied = new Set(rows.map((row) => row.name));
   console.log(`Terhubung ke database "${info.name}".`);
   for (const file of await listFiles()) console.log(`${applied.has(file) ? "[x]" : "[ ]"} ${file}`);

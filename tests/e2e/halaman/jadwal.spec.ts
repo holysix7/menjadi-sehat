@@ -198,7 +198,7 @@ test.describe("Halaman Jadwal", () => {
   test("JADWAL-012 Lebih dari 50 latihan", NEGATIVE, async ({ page, account, sql }) => {
     await Given("sudah ada 50 latihan", async () => {
       const exercises = Array.from({ length: 50 }, (_, i) => ({ id: `e${i}`, name: `L${i}`, amount: 10, unit: "x" }));
-      await sql`UPDATE plan_versions SET exercises = ${sql.json(exercises)} WHERE user_id = ${account.id}`;
+      await sql`UPDATE workout.plan_versions SET exercises = ${sql.json(exercises)} WHERE user_id = ${account.id}`;
       await page.reload();
       await expect(exerciseNames(page)).toHaveCount(50);
     });

@@ -18,7 +18,7 @@ export async function seed() {
     const passwordHash = await hashPassword(DEFAULT_PASSWORD);
     const created = await db().begin(async (tx) => {
       const [user] = await tx`
-        INSERT INTO users (name, email, password_hash)
+        INSERT INTO auth.users (name, email, password_hash)
         VALUES (${name}, ${email.toLowerCase()}, ${passwordHash})
         ON CONFLICT (email) DO NOTHING
         RETURNING id
@@ -27,7 +27,7 @@ export async function seed() {
       const { from, week, exercises } = FIRST_VERSION;
       const json = (value: unknown) => tx.json(value as postgres.JSONValue);
       await tx`
-        INSERT INTO plan_versions (user_id, starts_on, week, exercises)
+        INSERT INTO workout.plan_versions (user_id, starts_on, week, exercises)
         VALUES (${user.id}, ${from}, ${json(week)}, ${json(exercises)})
       `;
       return true;

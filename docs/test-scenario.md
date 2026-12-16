@@ -2,7 +2,7 @@
 
 > Dibuat otomatis dari `tests/e2e` oleh `pnpm test:e2e:docs`. Jangan diedit langsung, ubah tesnya.
 
-80 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
+81 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
 
 Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10.00 WIB, dan akunnya baru dengan jadwal awal.
 
@@ -99,6 +99,7 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | DB-001 | batas | Migration dijalankan ulang | Ketika menjalankan db:migrate di database yang sudah lengkap<br>Maka tidak ada yang diubah, dan db:status menandai semua migration sudah jalan |
 | DB-002 | positif | Akun dari seeder bisa langsung dipakai | Ketika menjalankan db:seed<br>Maka akun pertama bisa login dengan password default dan sudah punya jadwal awal |
 | DB-003 | batas | Seeder dijalankan ulang | Diketahui akun terakhir dari seeder sudah mengganti password<br>Ketika menjalankan db:seed lagi<br>Maka akun tidak dobel dan password barunya tetap berlaku |
+| DB-004 | negatif | Tabel tidak ditaruh di schema public | Maka users dan sessions ada di auth, data latihan di workout, dan public kosong |
 
 ## Proses hitung level kebugaran
 

@@ -63,13 +63,13 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     await use(async ({ name = "Budi", startedOn = "2026-12-01" } = {}) => {
       const email = `${randomUUID()}@tes.local`;
       const [{ id }] = await sql<Array<{ id: string }>>`
-        INSERT INTO users (name, email, password_hash, started_on)
+        INSERT INTO auth.users (name, email, password_hash, started_on)
         VALUES (${name}, ${email}, ${passwordHash}, ${startedOn})
         RETURNING id
       `;
       const { from, week, exercises } = FIRST_VERSION;
       await sql`
-        INSERT INTO plan_versions (user_id, starts_on, week, exercises)
+        INSERT INTO workout.plan_versions (user_id, starts_on, week, exercises)
         VALUES (${id}, ${from}, ${json(week)}, ${json(exercises)})
       `;
       return { id, name, email };
@@ -93,7 +93,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   check: async ({ sql }, use) => {
     await use(async (account, date, keys = taskKeys(plan, date)) => {
       await sql`
-        INSERT INTO checks (user_id, date, key)
+        INSERT INTO workout.checks (user_id, date, key)
         SELECT ${account.id}::uuid, ${date}::date, unnest(${keys}::text[])
         ON CONFLICT DO NOTHING
       `;

@@ -1,7 +1,7 @@
 import { submitLogin, weekSummary } from "../support/actions";
 import { runDbScript } from "../support/database";
 import { expect, test } from "../support/fixtures";
-import { EDGE, Given, POSITIVE, Then, When } from "../support/scenario";
+import { EDGE, Given, NEGATIVE, POSITIVE, Then, When } from "../support/scenario";
 
 const DEFAULT_PASSWORD = "abcdedfgh";
 
@@ -31,16 +31,33 @@ test.describe("Proses database", () => {
   test("DB-003 Seeder dijalankan ulang", EDGE, async ({ page, sql, passwordHash }) => {
     const email = await Given("akun terakhir dari seeder sudah mengganti password", async () => {
       const last = emailsIn(await runDbScript("seed")).at(-1) ?? "";
-      await sql`UPDATE users SET password_hash = ${passwordHash} WHERE email = ${last}`;
+      await sql`UPDATE auth.users SET password_hash = ${passwordHash} WHERE email = ${last}`;
       return last;
     });
     await When("menjalankan db:seed lagi", async () => {
       expect(await runDbScript("seed")).not.toContain("dibuat");
     });
     await Then("akun tidak dobel dan password barunya tetap berlaku", async () => {
-      expect(await sql`SELECT 1 FROM users WHERE email = ${email}`).toHaveLength(1);
+      expect(await sql`SELECT 1 FROM auth.users WHERE email = ${email}`).toHaveLength(1);
       await submitLogin(page, email);
       await expect(page).toHaveURL("/");
+    });
+  });
+
+  test("DB-004 Tabel tidak ditaruh di schema public", NEGATIVE, async ({ sql }) => {
+    await Then("users dan sessions ada di auth, data latihan di workout, dan public kosong", async () => {
+      const tables = await sql`
+        SELECT schemaname || '.' || tablename AS name FROM pg_tables
+        WHERE schemaname NOT IN ('pg_catalog', 'information_schema')
+        ORDER BY name
+      `;
+      expect(tables.map((t) => t.name)).toEqual([
+        "auth.sessions",
+        "auth.users",
+        "meta.schema_migrations",
+        "workout.checks",
+        "workout.plan_versions",
+      ]);
     });
   });
 });

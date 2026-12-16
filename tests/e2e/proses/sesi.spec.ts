@@ -45,14 +45,14 @@ test.describe("Proses sesi login", () => {
       await page.goto("/");
       await expect(checklist(page)).toBeVisible();
       await sql`
-        UPDATE sessions SET created_at = now() - interval '2 days', expires_at = now() - interval '1 day'
+        UPDATE auth.sessions SET created_at = now() - interval '2 days', expires_at = now() - interval '1 day'
         WHERE user_id = ${account.id}
       `;
     });
     await When("mencentang latihan", () => checklist(page).getByRole("button").click());
     await Then("diarahkan ke halaman Masuk dan centangannya tidak tersimpan", async () => {
       await expect(page).toHaveURL("/login");
-      expect(await sql`SELECT 1 FROM checks WHERE user_id = ${account.id}`).toHaveLength(0);
+      expect(await sql`SELECT 1 FROM workout.checks WHERE user_id = ${account.id}`).toHaveLength(0);
     });
   });
 

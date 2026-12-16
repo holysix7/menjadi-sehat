@@ -35,8 +35,8 @@ export async function getUser(request: Request): Promise<User | null> {
   if (!token) return null;
   const [user] = await db()<Array<User>>`
     SELECT users.id, users.name, users.email
-    FROM sessions
-    JOIN users ON users.id = sessions.user_id
+    FROM auth.sessions
+    JOIN auth.users ON users.id = sessions.user_id
     WHERE sessions.token_hash = ${hashToken(token)} AND sessions.expires_at > now()
   `;
   return user ? { ...user } : null;
@@ -53,9 +53,9 @@ export async function requireUser(request: Request) {
 export async function startSession(request: Request, userId: string) {
   const token = randomBytes(32).toString("base64url");
   const sql = db();
-  await sql`DELETE FROM sessions WHERE expires_at < now()`;
+  await sql`DELETE FROM auth.sessions WHERE expires_at < now()`;
   await sql`
-    INSERT INTO sessions (token_hash, user_id, expires_at)
+    INSERT INTO auth.sessions (token_hash, user_id, expires_at)
     VALUES (${hashToken(token)}, ${userId}, now() + make_interval(days => ${SESSION_DAYS}))
   `;
   return redirect("/", {
@@ -66,11 +66,11 @@ export async function startSession(request: Request, userId: string) {
 /** Mengeluarkan akun ini dari semua perangkat lain, misal setelah ganti password. */
 export async function endOtherSessions(request: Request, userId: string) {
   const token = await readToken(request);
-  await db()`DELETE FROM sessions WHERE user_id = ${userId} AND token_hash <> ${hashToken(token ?? "")}`;
+  await db()`DELETE FROM auth.sessions WHERE user_id = ${userId} AND token_hash <> ${hashToken(token ?? "")}`;
 }
 
 export async function endSession(request: Request) {
   const token = await readToken(request);
-  if (token) await db()`DELETE FROM sessions WHERE token_hash = ${hashToken(token)}`;
+  if (token) await db()`DELETE FROM auth.sessions WHERE token_hash = ${hashToken(token)}`;
   return redirect("/login", { headers: { "Set-Cookie": await cookie.serialize("", { maxAge: 0 }) } });
 }

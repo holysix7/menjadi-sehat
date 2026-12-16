@@ -75,7 +75,7 @@ test.describe("Proses muat dan simpan data", () => {
     });
     await Then("semuanya tersimpan", async () => {
       await expect(checklist(page)).toContainText("12/12");
-      await expect.poll(() => sql`SELECT key FROM checks WHERE user_id = ${account.id}`).toHaveLength(12);
+      await expect.poll(() => sql`SELECT key FROM workout.checks WHERE user_id = ${account.id}`).toHaveLength(12);
       await page.reload();
       await expect(checklist(page)).toContainText("12/12");
     });
