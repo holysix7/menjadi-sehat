@@ -58,4 +58,33 @@ test.describe("Proses tampilan", () => {
       });
     });
   }
+
+  test("TAMPILAN-006 Ikon di tab browser dan di layar utama HP", POSITIVE, async ({ page }) => {
+    const iconSize = (url: string) =>
+      page.evaluate(async (src) => {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+        return `${image.naturalWidth}x${image.naturalHeight}`;
+      }, url);
+
+    await Given("halaman Masuk terbuka tanpa login", () => page.goto("/login"));
+    await Then("tab browser memakai favicon.ico dan icon.svg, dan keduanya bisa dibuka", async () => {
+      const hrefs = await page
+        .locator('link[rel="icon"]')
+        .evaluateAll((links) => links.map((l) => l.getAttribute("href")));
+      expect(hrefs).toEqual(["/favicon.ico", "/icon.svg"]);
+      for (const href of hrefs) expect((await page.request.get(href ?? "")).status()).toBe(200);
+    });
+    await Then("layar utama iPhone memakai apple-touch-icon.png ukuran 180x180", async () => {
+      await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
+      expect(await iconSize("/apple-touch-icon.png")).toBe("180x180");
+    });
+    await Then("manifest berisi nama aplikasi, dan semua ikonnya sesuai ukuran yang tertulis", async () => {
+      const href = await page.locator('link[rel="manifest"]').getAttribute("href");
+      const manifest = await (await page.request.get(href ?? "")).json();
+      expect(manifest.name).toBe("Menjadi Sehat");
+      for (const icon of manifest.icons) expect(await iconSize(icon.src)).toBe(icon.sizes);
+    });
+  });
 });

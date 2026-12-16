@@ -2,7 +2,7 @@
 
 > Dibuat otomatis dari `tests/e2e` oleh `pnpm test:e2e:docs`. Jangan diedit langsung, ubah tesnya.
 
-81 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
+82 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
 
 Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10.00 WIB, dan akunnya baru dengan jadwal awal.
 
@@ -146,3 +146,4 @@ Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10
 | TAMPILAN-003 | batas | Semua halaman muat di layar HP kecil | Diketahui lebar layar 320 piksel<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
 | TAMPILAN-004 | batas | Semua halaman muat di layar tablet | Diketahui lebar layar 768 piksel<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
 | TAMPILAN-005 | batas | Semua halaman muat di layar laptop | Diketahui lebar layar 1280 piksel<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
+| TAMPILAN-006 | positif | Ikon di tab browser dan di layar utama HP | Diketahui halaman Masuk terbuka tanpa login<br>Maka tab browser memakai favicon.ico dan icon.svg, dan keduanya bisa dibuka<br>Maka layar utama iPhone memakai apple-touch-icon.png ukuran 180x180<br>Maka manifest berisi nama aplikasi, dan semua ikonnya sesuai ukuran yang tertulis |

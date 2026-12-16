@@ -45,6 +45,8 @@ pnpm hp
 
 Perintah ini membuat versi build lalu menjalankannya di port 5173. Buka alamat `http://192.168.x.x:5173` yang muncul di terminal dari browser HP. HP dan laptop harus tersambung ke Wi-Fi yang sama, dan laptop harus tetap menyala. Setelah kode diubah, jalankan ulang perintahnya.
 
+Supaya ada ikonnya di layar utama iPhone, buka alamat itu di Safari, ketuk tombol Bagikan, lalu pilih **Tambahkan ke Layar Utama**. Ikonnya tersambung ke alamat laptop, jadi kalau IP laptop berubah, hapus ikonnya lalu tambahkan lagi.
+
 `pnpm dev` dan `pnpm hp` memakai port yang sama, jadi jalankan salah satu saja.
 
 ### Perintah lain

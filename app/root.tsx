@@ -14,7 +14,13 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#eaf6f1" />
+        {/* Ikon di tab browser. favicon.ico untuk browser yang belum mendukung ikon SVG */}
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        {/* Ikon dan nama saat ditambahkan ke layar utama HP */}
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="apple-mobile-web-app-title" content="Menjadi Sehat" />
         <script src="/theme.js" />
         <Meta />
         <Links />
