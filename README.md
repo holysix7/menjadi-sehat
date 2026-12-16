@@ -2,6 +2,18 @@
 
 Aplikasi untuk memantau olahraga harian: jadwal mingguan, checklist, dan riwayat latihan. Bisa dibuka di HP dan laptop.
 
+## Screenshot
+
+| Hari ini | Riwayat dan level | Jadwal |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/hari-ini.png" width="250" alt="Checklist latihan otot hari ini, 6 dari 12 gerakan sudah dicentang"> | <img src="docs/screenshots/riwayat.png" width="250" alt="Riwayat bulan Desember dengan level Bugar"> | <img src="docs/screenshots/jadwal.png" width="250" alt="Jadwal mingguan dengan pengaturan hari Rabu terbuka"> |
+| **Tampilan malam** | **Profil** | **Masuk** |
+| <img src="docs/screenshots/hari-ini-malam.png" width="250" alt="Halaman Hari ini dengan tampilan malam"> | <img src="docs/screenshots/profil.png" width="250" alt="Form ubah data akun dan ganti password"> | <img src="docs/screenshots/masuk.png" width="250" alt="Form masuk dengan email dan password"> |
+
+Di laptop:
+
+<img src="docs/screenshots/laptop.png" alt="Halaman Riwayat di layar laptop: level, ringkasan bulan, dan kalender">
+
 ## Menjalankan
 
 Butuh [Node.js](https://nodejs.org) 22.22 ke atas, [pnpm](https://pnpm.io), dan PostgreSQL 14 ke atas dengan database bernama `menjadisehat`.
