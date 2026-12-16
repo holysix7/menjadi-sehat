@@ -27,6 +27,8 @@ Urutannya penting: password awal (`abcdedfgh`) tertulis di repo, jadi ganti dulu
 
 Jangan mengganti `DATABASE_URL` di `.env.local` dengan alamat Neon. `.env.local` tetap untuk database di laptop, dan `pnpm test:e2e` juga memakainya.
 
+Kalau memakai Neon CLI, `neon link`, `neon checkout`, `neon deploy`, dan `neon env pull` menimpa `DATABASE_URL` di `.env.local`. Tambahkan `--no-env-pull` pada tiga perintah pertama, dan `--file .env.neon.local` pada yang terakhir.
+
 ## 3. Isi database
 
 Pilih salah satu.

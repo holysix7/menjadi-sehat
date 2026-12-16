@@ -10,9 +10,10 @@ import { hashPassword } from "./password.server.ts";
 export async function createAccount({ name, email, password }: AccountInput, isAdmin = false) {
   const passwordHash = await hashPassword(password);
   return db().begin(async (tx) => {
+    // Tanggal mulai ikut waktu Indonesia. Zona waktu database bisa UTC, misalnya di Neon.
     const [user] = await tx`
-      INSERT INTO auth.users (name, email, password_hash, is_admin)
-      VALUES (${name}, ${email}, ${passwordHash}, ${isAdmin})
+      INSERT INTO auth.users (name, email, password_hash, is_admin, started_on)
+      VALUES (${name}, ${email}, ${passwordHash}, ${isAdmin}, (now() AT TIME ZONE 'Asia/Jakarta')::date)
       ON CONFLICT (email) DO NOTHING
       RETURNING id
     `;

@@ -27,8 +27,6 @@ export function db() {
   sql = postgres(url, {
     max: 5,
     idle_timeout: 20,
-    // current_date di database mengikuti waktu Indonesia, bukan UTC.
-    connection: { TimeZone: "Asia/Jakarta" },
     onnotice: () => {},
   });
   return sql;
