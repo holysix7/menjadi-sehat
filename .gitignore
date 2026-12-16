@@ -8,4 +8,3 @@ playwright-report
 .env
 .env*.local
 *.tsbuildinfo
-pnpm-lock.yaml
