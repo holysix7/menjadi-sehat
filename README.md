@@ -10,10 +10,20 @@ Butuh [Node.js](https://nodejs.org) 22.22 ke atas, [pnpm](https://pnpm.io), dan 
 pnpm install
 cp .env.example .env.local   # lalu isi DATABASE_URL
 pnpm db:migrate              # buat tabelnya
+pnpm db:seed                 # buat akun awal
 pnpm dev                     # buka http://localhost:5173
 ```
 
-Buat akun lewat halaman Daftar. Tiap akun punya jadwal dan checklist sendiri.
+### Akun awal
+
+Aplikasi ini tidak punya halaman daftar. Akun dibuat lewat seeder di `db/seed.ts`, jadi ubah nama dan email di file itu dulu sebelum menjalankan `pnpm db:seed`.
+
+| Nama  | Email                      | Password    |
+| ----- | -------------------------- | ----------- |
+| Fikri | `fikri@menjadisehat.local` | `abcdedfgh` |
+| Istri | `istri@menjadisehat.local` | `abcdedfgh` |
+
+Ganti password setelah login pertama lewat menu **Profil**. Seeder aman dijalankan berulang: email yang sudah ada dilewati dan password-nya tidak direset. Tapi kalau email akun sudah diganti lewat Profil, seeder akan membuat akun baru dengan email lama.
 
 ### Membuka di HP
 
@@ -32,7 +42,7 @@ Perintah ini membuat versi build lalu menjalankannya di port 5173. Buka alamat `
 | `pnpm check`     | Cek lint dan format dengan Biome                 |
 | `pnpm check:fix` | Sama, sekaligus memperbaiki yang bisa diperbaiki |
 | `pnpm typecheck` | Cek tipe TypeScript                              |
-| `pnpm test`      | Tes logika jadwal dan riwayat (Vitest)           |
+| `pnpm test`      | Tes logika jadwal, riwayat, level, dan password  |
 | `pnpm build`     | Membuat versi siap online di `build`             |
 | `pnpm start`     | Menjalankan hasil build (port dari `PORT`)       |
 | `pnpm db:status` | Cek koneksi dan daftar migration                 |
@@ -43,7 +53,9 @@ Perintah ini membuat versi build lalu menjalankannya di port 5173. Buka alamat `
 - **Hari ini:** checklist sesuai jadwal. Kardio dicentang sekali, latihan otot dicentang per gerakan di tiap putaran. Hari yang sudah lewat masih bisa dicentang, hari yang belum tiba belum bisa.
 - **Jadwal:** ubah jenis latihan, nama kegiatan kardio, durasi, dan jumlah putaran untuk tiap hari. Daftar latihan otot bisa ditambah, diubah, atau dihapus.
 - **Riwayat:** kalender bulanan, jumlah latihan selesai, menit kardio, putaran otot, dan hitungan latihan beruntun.
-- **Akun:** daftar, masuk, dan keluar dengan email dan password. Login bertahan 90 hari di tiap perangkat.
+- **Level:** lima level kebugaran yang dihitung dari riwayat, masing-masing dengan animasinya sendiri.
+- **Profil:** ubah nama, email, dan password. Ganti password mengeluarkan akun dari perangkat lain.
+- **Akun:** masuk dan keluar dengan email dan password. Tiap akun punya jadwal, checklist, dan level sendiri. Login bertahan 90 hari di tiap perangkat.
 - **Tampilan:** terang jam 05.00–18.00 dan malam di luar jam itu, atau pilih sendiri lewat tombol di kanan atas.
 
 ## Jadwal awal
@@ -60,7 +72,25 @@ Perintah ini membuat versi build lalu menjalankannya di port 5173. Buka alamat `
 
 Satu putaran otot: squat 10x, push-up 8x, glute bridge 12x, plank 20 detik.
 
-Jadwal ini cukup diubah dari menu **Jadwal** di aplikasi. Nilai awalnya ada di `app/lib/plan/plan.const.ts`, dan disalin ke setiap akun baru saat mendaftar.
+Jadwal ini cukup diubah dari menu **Jadwal** di aplikasi. Nilai awalnya ada di `app/lib/plan/plan.const.ts`, dan disalin ke setiap akun baru oleh seeder.
+
+## Level kebugaran
+
+Level dihitung dari poin dalam 28 hari terakhir, jadi bisa naik dan bisa turun.
+
+- 30 menit kardio = 1 poin, 3 putaran otot = 1 poin, maksimal 2 poin sehari.
+- Latihan yang baru sebagian dicentang dihitung sebagian.
+- Jadwal awal yang dijalankan penuh = 24 poin dalam 28 hari.
+
+| Level | Nama        | Mulai dari | Animasi             |
+| ----- | ----------- | ---------- | ------------------- |
+| 1     | Pemanasan   | 0 poin     | Peregangan          |
+| 2     | Mulai aktif | 3 poin     | Jalan               |
+| 3     | Rutin       | 8 poin     | Lari                |
+| 4     | Bugar       | 14 poin    | Squat dengan barbel |
+| 5     | Prima       | 20 poin    | Lompat bintang      |
+
+Batas poin dan nama level ada di `app/lib/fitness/fitness.const.ts`, gerakannya di `app/components/atoms/level-figure/level-figure.css`. Level ini mengukur seberapa rutin latihannya, bukan pemeriksaan kesehatan.
 
 ## Cara kerja data
 
@@ -86,10 +116,10 @@ React 19, TypeScript, React Router (mode framework), TanStack Query, Tailwind CS
 app/
   root.tsx              dokumen HTML, QueryClientProvider, halaman error
   routes.ts             daftar route
-  routes/               layout, home (/), jadwal, riwayat, login, daftar, logout
+  routes/               layout, home (/), jadwal, riwayat, profil, login, logout
     api/                workout, plan, checks (dipanggil TanStack Query)
   components/
-    atoms/              button, card, icon, input, text-input, progress-bar, activity-icon
+    atoms/              button, card, icon, input, text-input, progress-bar, activity-icon, level-figure
     molecules/          stepper, segmented, week-day, exercise-check, dan lainnya
     organisms/          checklist, week-strip, weekly-schedule, exercise-list, dan lainnya
     templates/          app-layout, auth-layout
@@ -98,14 +128,16 @@ app/
     plan/               aturan jadwal, checklist, dan statistik (fungsi murni, ada tesnya)
     date/               fungsi tanggal
     query/              query client, queryKeys, queryService
-    auth/               daftar, cek login, hash password, sesi (khusus server)
+    fitness/            poin dan level kebugaran (fungsi murni, ada tesnya)
+    auth/               cek login, ubah profil, hash password, sesi (khusus server)
     api/                cek login dan isi request untuk route /api/* (khusus server)
     data/               query jadwal dan checklist (khusus server)
     db/                 koneksi PostgreSQL (khusus server)
     icons/              daftar ikon yang dipakai
     theme/, utils/
 db/migrations/          migration SQL
-scripts/db.ts           alat migration
+db/seed.ts              akun awal
+scripts/db.ts           alat migration dan seeder
 ```
 
 Aturan yang dipakai:
@@ -126,5 +158,6 @@ Komponen -> `hooks/use-workout.ts` -> `queryService` -> route `/api/*` -> `lib/d
 ## Sebelum di-online-kan
 
 - Pakai HTTPS. Cookie login otomatis jadi `secure` kalau hosting mengirim header `x-forwarded-proto`.
-- Halaman Daftar terbuka untuk siapa saja, dan percobaan login belum dibatasi. Batasi keduanya dulu.
+- Pastikan semua akun sudah mengganti password awalnya, karena password itu tertulis di repo ini.
+- Percobaan login belum dibatasi. Batasi dulu.
 - Belum ada fitur lupa password.

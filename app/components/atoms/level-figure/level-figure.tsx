@@ -10,7 +10,7 @@ const SPARKLES = [
 ];
 
 // Satu kerangka untuk semua level. Gerakannya diatur per level di level-figure.css:
-// 1 peregangan, 2 jalan, 3 lari, 4 angkat beban, 5 lompat bintang.
+// 1 peregangan, 2 jalan, 3 lari, 4 squat dengan barbel, 5 lompat bintang.
 // Lengan dan betis ada di dalam lengan atas dan paha, jadi ikut berputar dari sendinya.
 export const LevelFigure = ({ level, className }: LevelFigureProps) => (
   <svg viewBox="0 0 120 120" aria-hidden data-level={level} className={cn("level-figure", className)}>
@@ -49,7 +49,7 @@ export const LevelFigure = ({ level, className }: LevelFigureProps) => (
           <path d="M60 44v15" />
           <path className="lf-forearm" d="M60 59v15" />
         </g>
-        {level === 4 && <path className="lf-barbell" d="M28 14h64M34 5v18M86 5v18M28 9v10M92 9v10" />}
+        {level === 4 && <path className="lf-barbell" d="M20 43h80M28 32v22M92 32v22M21 37v12M99 37v12" />}
       </g>
     </g>
   </svg>

@@ -84,6 +84,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   * {
-    transition-duration: 0.01ms;
+    /* biome-ignore lint/complexity/noImportantStyles: harus mengalahkan semua animasi dan transisi lain */
+    transition-duration: 0.01ms !important;
   }
 }

@@ -1,3 +1,4 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: tiap blok hanya berlaku untuk satu data-level, jadi tidak saling menimpa */
 /* Putaran positif = searah jarum jam. Figur level 2 dan 3 menghadap ke kanan. */
 .level-figure {
   overflow: visible;
@@ -48,7 +49,7 @@
   transform-origin: 60px 59px;
 }
 
-/* 1. Pemanasan: peregangan ke samping, kedua tangan di atas kepala */
+/* 1. Pemanasan: peregangan ke samping dengan tangan terbuka ke atas */
 [data-level="1"] {
   & .lf-thigh.lf-near {
     transform: rotate(14deg);
@@ -57,15 +58,15 @@
     transform: rotate(-14deg);
   }
   & .lf-arm.lf-near {
-    transform: rotate(152deg);
+    transform: rotate(128deg);
     & .lf-forearm {
-      transform: rotate(52deg);
+      transform: rotate(20deg);
     }
   }
   & .lf-arm.lf-far {
-    transform: rotate(-152deg);
+    transform: rotate(-128deg);
     & .lf-forearm {
-      transform: rotate(-52deg);
+      transform: rotate(-20deg);
     }
   }
   & .lf-upper {
@@ -256,18 +257,18 @@
   }
 }
 
-/* 4. Bugar: jongkok sambil mengangkat barbel. Sudut lutut dihitung supaya kaki tetap di tempat. */
+/* 4. Bugar: squat dengan barbel di pundak. Sudut lutut dihitung supaya kaki tetap di tempat. */
 [data-level="4"] {
   & .lf-arm.lf-near {
-    transform: rotate(140deg);
+    transform: rotate(50deg);
     & .lf-forearm {
-      transform: rotate(38deg);
+      transform: rotate(88deg);
     }
   }
   & .lf-arm.lf-far {
-    transform: rotate(-140deg);
+    transform: rotate(-50deg);
     & .lf-forearm {
-      transform: rotate(-38deg);
+      transform: rotate(-88deg);
     }
   }
   & .lf-thigh {
@@ -349,7 +350,7 @@
     animation: lf-star-thigh 1.1s ease-in-out infinite;
   }
   & .lf-arm {
-    transform: rotate(calc(var(--side) * 140deg));
+    transform: rotate(calc(var(--side) * 130deg));
     animation: lf-star-arm 1.1s ease-in-out infinite;
   }
   & .lf-body {
@@ -389,7 +390,7 @@
     transform: rotate(calc(var(--side) * 18deg));
   }
   50% {
-    transform: rotate(calc(var(--side) * 142deg));
+    transform: rotate(calc(var(--side) * 130deg));
   }
 }
 @keyframes lf-sparkle {
@@ -407,6 +408,7 @@
 /* Pengguna yang mematikan animasi di perangkatnya melihat pose diam. */
 @media (prefers-reduced-motion: reduce) {
   .level-figure * {
-    animation: none;
+    /* biome-ignore lint/complexity/noImportantStyles: harus mengalahkan semua animasi dan transisi lain */
+    animation: none !important;
   }
 }
