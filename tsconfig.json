@@ -19,5 +19,5 @@
       "@/*": ["./app/*"]
     }
   },
-  "include": ["app", "db", "scripts", "*.config.ts", ".react-router/types/**/*"]
+  "include": ["app", "db", "scripts", "tests", "*.config.ts", ".react-router/types/**/*"]
 }

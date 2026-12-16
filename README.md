@@ -21,7 +21,7 @@ Aplikasi ini tidak punya halaman daftar. Akun dibuat lewat seeder di `db/seed.ts
 | Nama  | Email                      | Password    |
 | ----- | -------------------------- | ----------- |
 | Fikri | `fikri@menjadisehat.local` | `abcdedfgh` |
-| Istri | `istri@menjadisehat.local` | `abcdedfgh` |
+| Zahra | `zahra@menjadisehat.local` | `abcdedfgh` |
 
 Ganti password setelah login pertama lewat menu **Profil**. Seeder aman dijalankan berulang: email yang sudah ada dilewati dan password-nya tidak direset. Tapi kalau email akun sudah diganti lewat Profil, seeder akan membuat akun baru dengan email lama.
 
@@ -43,6 +43,7 @@ Perintah ini membuat versi build lalu menjalankannya di port 5173. Buka alamat `
 | `pnpm check:fix` | Sama, sekaligus memperbaiki yang bisa diperbaiki |
 | `pnpm typecheck` | Cek tipe TypeScript                              |
 | `pnpm test`      | Tes logika jadwal, riwayat, level, dan password  |
+| `pnpm test:e2e`  | Menjalankan semua test scenario di browser       |
 | `pnpm build`     | Membuat versi siap online di `build`             |
 | `pnpm start`     | Menjalankan hasil build (port dari `PORT`)       |
 | `pnpm db:status` | Cek koneksi dan daftar migration                 |
@@ -92,6 +93,22 @@ Level dihitung dari poin dalam 28 hari terakhir, jadi bisa naik dan bisa turun.
 
 Batas poin dan nama level ada di `app/lib/fitness/fitness.const.ts`, gerakannya di `app/components/atoms/level-figure/level-figure.css`. Level ini mengukur seberapa rutin latihannya, bukan pemeriksaan kesehatan.
 
+## Test scenario
+
+Skenario untuk setiap halaman dan proses ada di [docs/test-scenario.md](docs/test-scenario.md). Semuanya bisa dijalankan otomatis dengan Playwright:
+
+```bash
+pnpm exec playwright install chromium --only-shell   # sekali saja
+pnpm test:e2e                                        # jalankan semua
+pnpm test:e2e -g LOGIN                               # sebagian, sesuai ID atau judul
+pnpm test:e2e:docs                                   # jalankan semua dan perbarui dokumennya
+pnpm exec playwright show-report                     # lihat hasil, termasuk screenshot yang gagal
+```
+
+- Dokumen itu dibuat dari tesnya, jadi jangan diedit langsung. Ubah tes di `tests/e2e/halaman` atau `tests/e2e/proses`, lalu jalankan `pnpm test:e2e:docs`.
+- Tes memakai database sendiri, yaitu nama database di `DATABASE_URL` ditambah `_test` (`menjadisehat_test`). Database ini **dihapus dan dibuat ulang setiap kali tes dijalankan**; database asli tidak disentuh. User PostgreSQL-nya harus boleh membuat database.
+- Port (5199) dan folder build (`build-e2e`) juga terpisah, jadi aman dijalankan selagi `pnpm dev` atau `pnpm hp` menyala.
+
 ## Cara kerja data
 
 Semua data ada di PostgreSQL, jadi isinya sama di semua perangkat yang login dengan akun yang sama.
@@ -110,7 +127,7 @@ Semua data ada di PostgreSQL, jadi isinya sama di semua perangkat yang login den
 
 ## Struktur kode
 
-React 19, TypeScript, React Router (mode framework), TanStack Query, Tailwind CSS v4, Iconify (ikon Lucide), postgres.js, Zod, Biome, Vitest.
+React 19, TypeScript, React Router (mode framework), TanStack Query, Tailwind CSS v4, Iconify (ikon Lucide), postgres.js, Zod, Biome, Vitest, Playwright.
 
 ```
 app/
@@ -138,6 +155,8 @@ app/
 db/migrations/          migration SQL
 db/seed.ts              akun awal
 scripts/db.ts           alat migration dan seeder
+tests/e2e/              test scenario: halaman/, proses/, dan support/ (data tes, langkah, pembuat dokumen)
+docs/test-scenario.md   daftar skenario, dibuat dari tests/e2e
 ```
 
 Aturan yang dipakai:

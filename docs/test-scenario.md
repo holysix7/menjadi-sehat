@@ -1,0 +1,147 @@
+# Test scenario
+
+> Dibuat otomatis dari `tests/e2e` oleh `pnpm test:e2e:docs`. Jangan diedit langsung, ubah tesnya.
+
+80 skenario. Jenisnya: positif (alur normal), negatif (harus ditolak atau gagal dengan rapi), dan batas (kasus pinggir).
+
+Kecuali disebutkan lain, jam di perangkat adalah Rabu, 16 Desember 2026 pukul 10.00 WIB, dan akunnya baru dengan jadwal awal.
+
+## Halaman Hari ini
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| HARI-001 | positif | Menampilkan latihan sesuai jadwal | Diketahui sudah login di hari Rabu<br>Ketika membuka Hari ini<br>Maka tampil tanggal hari ini, Lari-jalan 30 menit, dan 0 dari 6 latihan selesai |
+| HARI-002 | positif | Mencentang kardio | Diketahui sedang di Hari ini<br>Ketika menekan "Sudah lari-jalan 30 menit"<br>Maka hari ini selesai, dan tetap selesai setelah halaman dimuat ulang |
+| HARI-003 | positif | Membatalkan centangan | Diketahui latihan hari ini sudah dicentang<br>Ketika menekan "Selesai. Ketuk untuk batal"<br>Maka latihan kembali belum selesai, juga setelah dimuat ulang |
+| HARI-004 | positif | Mencentang satu gerakan otot | Diketahui sedang di hari otot (Selasa kemarin)<br>Ketika mencentang Squat di Putaran 1<br>Maka hitungannya 1/12 dan hari itu sebagian selesai, tanpa ikut mencentang putaran lain |
+| HARI-005 | positif | Centang semua gerakan otot | Diketahui baru Squat Putaran 1 yang dicentang di hari otot<br>Ketika menekan "Centang semua"<br>Maka semua gerakan tercentang (12/12) dan hari itu selesai |
+| HARI-006 | positif | Mengisi latihan hari yang sudah lewat | Diketahui sedang di Hari ini<br>Ketika mengetuk hari Senin lalu mencentang latihannya<br>Maka tanggal 14 selesai dengan keterangan "Sudah lewat", sedangkan hari ini tetap belum |
+| HARI-007 | negatif | Hari yang belum tiba tidak bisa dicentang | Diketahui sudah login<br>Ketika membuka Kamis besok<br>Maka semua centangan terkunci dan tidak ada tombol selesai |
+| HARI-008 | batas | Hari istirahat | Diketahui sudah login<br>Ketika membuka hari Jumat<br>Maka tampil keterangan istirahat tanpa tombol apa pun |
+| HARI-009 | positif | Pindah minggu lalu kembali ke hari ini | Diketahui sedang di Hari ini<br>Ketika menekan Minggu sebelumnya<br>Maka tampil hari yang sama seminggu sebelumnya<br>Ketika menekan "Ke hari ini"<br>Maka kembali ke tanggal hari ini |
+| HARI-010 | batas | Hari terlewat hanya dihitung sejak aplikasi dipakai | Diketahui akun mulai dipakai Selasa, 15 Desember dan belum pernah mencentang<br>Ketika membuka Hari ini<br>Maka Selasa terlewat, sedangkan Senin dan Rabu hanya belum dikerjakan |
+| HARI-011 | batas | Hitungan beruntun melewati hari istirahat | Diketahui 6 latihan terakhir selesai, dan di antaranya ada Jumat istirahat<br>Ketika membuka Hari ini<br>Maka tertulis 6x beruntun |
+| HARI-012 | negatif | Tanggal di alamat tidak valid | Diketahui sudah login<br>Ketika membuka tanggal yang tidak ada, yaitu 31 Februari<br>Maka yang tampil adalah hari ini |
+| HARI-013 | batas | Hari berganti saat aplikasi masih terbuka | Diketahui aplikasi terbuka hari Rabu pukul 23.59<br>Ketika aplikasi dibuka lagi lewat tengah malam<br>Maka otomatis pindah ke Kamis dengan latihan otot |
+| HARI-014 | positif | Membuka halaman lain lewat menu | Diketahui sedang di Hari ini<br>Maka menu Jadwal, Riwayat, Profil, dan Hari ini membuka halamannya masing-masing |
+
+## Halaman Jadwal
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| JADWAL-001 | positif | Menampilkan jadwal seminggu dan daftar latihan | Diketahui sudah login dan sedang di Jadwal<br>Maka tampil 7 hari sesuai jadwal awal, dengan tanda di hari ini<br>Maka tampil 4 latihan otot |
+| JADWAL-002 | positif | Mengganti jenis latihan hari ini | Diketahui sudah login dan sedang di Jadwal<br>Ketika mengganti Rabu dari Kardio ke Otot<br>Maka checklist Hari ini berubah jadi latihan otot |
+| JADWAL-003 | positif | Mengubah nama kegiatan dan durasi kardio | Diketahui sudah login dan sedang di Jadwal<br>Ketika mengubah Rabu jadi "Bersepeda" selama 35 menit<br>Maka perubahannya tersimpan dan dipakai di Hari ini |
+| JADWAL-004 | positif | Mengubah jumlah putaran otot | Diketahui sudah login dan sedang di Jadwal<br>Ketika menambah putaran hari Kamis jadi 4<br>Maka checklist Kamis punya 4 putaran |
+| JADWAL-005 | batas | Durasi di luar batas | Diketahui sudah login dan sedang di Jadwal<br>Diketahui pengaturan hari Rabu terbuka<br>Ketika mengetik durasi 999<br>Maka durasi jadi 300 dan tombol tambah mati<br>Ketika mengetik durasi 0<br>Maka durasi jadi 1 dan tombol kurangi mati<br>Ketika mengosongkan durasi<br>Maka durasi kembali ke nilai sebelumnya |
+| JADWAL-006 | batas | Nama kegiatan dikosongkan | Diketahui sudah login dan sedang di Jadwal<br>Ketika menghapus nama kegiatan hari Rabu<br>Maka namanya jadi "Kardio" |
+| JADWAL-007 | batas | Perubahan jadwal tidak mengubah riwayat | Diketahui sudah login dan sedang di Jadwal<br>Diketahui latihan otot Selasa kemarin sudah selesai<br>Ketika mengganti Selasa jadi Istirahat dan menghapus Squat<br>Maka Selasa kemarin tetap latihan otot 12/12, dan Selasa depan istirahat |
+| JADWAL-008 | positif | Menambah latihan otot | Diketahui sudah login dan sedang di Jadwal<br>Ketika menekan "Tambah latihan"<br>Maka muncul baris baru yang namanya langsung bisa diketik<br>Ketika mengetik "Lunges"<br>Maka Lunges 10x muncul di tiap putaran hari otot |
+| JADWAL-009 | positif | Mengubah jumlah dan satuan latihan | Diketahui sudah login dan sedang di Jadwal<br>Ketika mengubah Squat jadi 11 detik<br>Maka checklist hari otot menampilkan "Squat 11 detik" |
+| JADWAL-010 | positif | Menghapus latihan | Diketahui sudah login dan sedang di Jadwal<br>Ketika menghapus Plank<br>Maka Plank hilang dari daftar dan dari checklist hari otot |
+| JADWAL-011 | batas | Semua latihan dihapus | Diketahui sudah login dan sedang di Jadwal<br>Diketahui hari ini diganti jadi Otot<br>Ketika menghapus keempat latihan<br>Maka hari otot tetap bisa diselesaikan dengan satu tombol |
+| JADWAL-012 | negatif | Lebih dari 50 latihan | Diketahui sudah login dan sedang di Jadwal<br>Diketahui sudah ada 50 latihan<br>Ketika menambah satu latihan lagi<br>Maka muncul pesan "Maksimal 50 latihan" dan daftarnya tetap 50 |
+
+## Halaman Masuk
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| LOGIN-001 | positif | Masuk dengan email dan password yang benar | Ketika mengisi email dan password yang benar<br>Maka halaman Hari ini terbuka dengan nama akun di atasnya |
+| LOGIN-002 | batas | Email ditulis dengan huruf besar | Ketika mengisi email yang sama dengan huruf besar semua<br>Maka tetap berhasil masuk |
+| LOGIN-003 | negatif | Password salah | Ketika mengisi email yang benar dengan password yang salah<br>Maka muncul pesan "Email atau password salah." dan tetap di halaman Masuk |
+| LOGIN-004 | negatif | Email tidak terdaftar | Ketika mengisi email yang tidak terdaftar<br>Maka pesannya sama dengan password salah, jadi tidak membocorkan email mana yang terdaftar |
+| LOGIN-005 | negatif | Form kosong atau format email salah | Ketika menekan Masuk dengan form kosong, lalu dengan email tanpa @<br>Maka form tidak terkirim dan tetap di halaman Masuk |
+| LOGIN-006 | batas | Membuka halaman Masuk padahal sudah login | Diketahui sudah login<br>Ketika membuka /login<br>Maka langsung diarahkan ke Hari ini |
+| LOGIN-007 | negatif | Tidak ada halaman daftar | Ketika membuka halaman Masuk<br>Maka tidak ada link daftar, dan /daftar dijawab 404 |
+
+## Halaman Profil
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| PROFIL-001 | positif | Menampilkan data akun | Diketahui sudah login dan sedang di Profil<br>Maka nama dan email akun sudah terisi, sedangkan kolom password kosong |
+| PROFIL-002 | positif | Mengubah nama | Diketahui sudah login dan sedang di Profil<br>Ketika mengganti nama jadi "Budi Santoso"<br>Maka muncul pesan tersimpan dan nama di bagian atas ikut berubah |
+| PROFIL-003 | positif | Mengubah email | Diketahui sudah login dan sedang di Profil<br>Ketika mengganti email<br>Maka login berikutnya memakai email baru, dan email lama ditolak |
+| PROFIL-004 | negatif | Email sudah dipakai akun lain | Diketahui sudah login dan sedang di Profil<br>Diketahui ada akun lain<br>Ketika mengganti email jadi email akun itu<br>Maka muncul pesan "Email ini sudah dipakai akun lain." dan email tidak berubah |
+| PROFIL-005 | negatif | Nama hanya berisi spasi | Diketahui sudah login dan sedang di Profil<br>Ketika mengganti nama jadi spasi saja<br>Maka muncul pesan "Nama wajib diisi" dan nama tidak berubah |
+| PROFIL-006 | positif | Mengganti password | Diketahui sudah login dan sedang di Profil<br>Ketika mengisi password sekarang dan password baru<br>Maka muncul pesan berhasil dan kolomnya dikosongkan<br>Maka login berikutnya memakai password baru, dan password lama ditolak |
+| PROFIL-007 | negatif | Password sekarang salah | Diketahui sudah login dan sedang di Profil<br>Ketika mengisi password sekarang yang salah<br>Maka muncul pesan "Password sekarang salah." dan password lama tetap berlaku |
+| PROFIL-008 | negatif | Password baru terlalu pendek | Diketahui sudah login dan sedang di Profil<br>Ketika mengirim password baru 7 karakter tanpa lewat pemeriksaan browser<br>Maka server menolaknya dan password lama tetap berlaku |
+| PROFIL-009 | positif | Ganti password mengeluarkan perangkat lain | Diketahui sudah login dan sedang di Profil<br>Diketahui akun yang sama juga login di perangkat lain<br>Ketika mengganti password di perangkat ini<br>Maka perangkat lain diminta login lagi, sedangkan perangkat ini tetap masuk |
+
+## Halaman Riwayat
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| RIWAYAT-001 | positif | Ringkasan bulan | Diketahui 5 latihan terakhir selesai: 3 kardio dan 2 otot<br>Ketika membuka Riwayat<br>Maka tertulis 5 latihan selesai, 90 menit kardio, 6 putaran otot, dan 5 beruntun |
+| RIWAYAT-002 | positif | Status tiap tanggal di kalender | Diketahui hari ini selesai, dan kemarin baru satu gerakan<br>Ketika membuka Riwayat<br>Maka kalender membedakan selesai, sebagian, terlewat, istirahat, dan belum dikerjakan |
+| RIWAYAT-003 | positif | Pindah bulan | Diketahui ada satu kardio selesai di 30 November<br>Maka di bulan ini tombol Bulan berikutnya mati<br>Ketika menekan Bulan sebelumnya<br>Maka tampil November 2026 dengan 1 latihan selesai<br>Ketika menekan Bulan berikutnya<br>Maka kembali ke Desember 2026 |
+| RIWAYAT-004 | positif | Membuka satu tanggal dari kalender | Diketahui sedang di Riwayat<br>Ketika mengetuk tanggal 8<br>Maka checklist tanggal itu terbuka |
+| RIWAYAT-005 | negatif | Bulan di alamat tidak valid | Diketahui sudah login<br>Ketika membuka bulan ke-13<br>Maka yang tampil adalah bulan ini |
+
+## Halaman tidak ditemukan
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| 404-001 | negatif | Membuka alamat yang tidak ada | Diketahui sudah login<br>Ketika membuka alamat yang salah ketik<br>Maka tampil "Halaman ini nggak ada", dan tombolnya membuka Hari ini |
+
+## Proses API
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| API-001 | negatif | Memanggil API tanpa login | Maka workout, plan, dan checks semuanya dijawab 401 |
+| API-002 | negatif | Mengirim data yang tidak valid | Diketahui sudah login<br>Maka checks menolak tanggal yang tidak ada, daftar kosong, dan isi yang bukan JSON<br>Maka plan menolak jadwal yang tidak 7 hari dan durasi di luar 1 sampai 300 menit |
+| API-003 | negatif | Mencoba mengubah data akun lain | Diketahui login sebagai Budi, dan ada akun Ani<br>Ketika Budi mengirim centangan dengan id akun Ani di dalamnya<br>Maka yang tercatat tetap akun Budi, dan data Ani tidak berubah |
+
+## Proses database
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| DB-001 | batas | Migration dijalankan ulang | Ketika menjalankan db:migrate di database yang sudah lengkap<br>Maka tidak ada yang diubah, dan db:status menandai semua migration sudah jalan |
+| DB-002 | positif | Akun dari seeder bisa langsung dipakai | Ketika menjalankan db:seed<br>Maka akun pertama bisa login dengan password default dan sudah punya jadwal awal |
+| DB-003 | batas | Seeder dijalankan ulang | Diketahui akun terakhir dari seeder sudah mengganti password<br>Ketika menjalankan db:seed lagi<br>Maka akun tidak dobel dan password barunya tetap berlaku |
+
+## Proses hitung level kebugaran
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| LEVEL-001 | positif | Akun baru mulai dari level 1 | Diketahui belum pernah latihan<br>Ketika membuka Hari ini lalu mengetuk lencana level<br>Maka Riwayat terbuka dengan level Pemanasan, 0 poin, dan 3 poin lagi ke Mulai aktif |
+| LEVEL-002 | positif | Naik ke level 2, Mulai aktif | Diketahui 2 latihan terakhir selesai (2 poin)<br>Ketika satu latihan lagi selesai<br>Maka level jadi Mulai aktif dengan animasinya sendiri |
+| LEVEL-003 | positif | Naik ke level 3, Rutin | Diketahui 7 latihan terakhir selesai (7 poin)<br>Ketika satu latihan lagi selesai<br>Maka level jadi Rutin dengan animasinya sendiri |
+| LEVEL-004 | positif | Naik ke level 4, Bugar | Diketahui 13 latihan terakhir selesai (13 poin)<br>Ketika satu latihan lagi selesai<br>Maka level jadi Bugar dengan animasinya sendiri |
+| LEVEL-005 | positif | Naik ke level 5, Prima | Diketahui 19 latihan terakhir selesai (19 poin)<br>Ketika satu latihan lagi selesai<br>Maka level jadi Prima dengan animasinya sendiri |
+| LEVEL-006 | positif | Level naik begitu latihan dicentang | Diketahui sudah punya 2 poin dan sedang di Hari ini<br>Ketika mencentang latihan hari ini<br>Maka lencana langsung jadi level 2 tanpa memuat ulang |
+| LEVEL-007 | batas | Latihan sebagian dihitung sebagian | Diketahui kemarin menyelesaikan 6 dari 12 gerakan otot<br>Ketika membuka Riwayat<br>Maka poinnya 0,5 |
+| LEVEL-008 | batas | Level turun setelah berhenti latihan | Diketahui latihan penuh sampai 30 November, lalu berhenti<br>Ketika membuka Riwayat di 16 Desember<br>Maka level sekarang turun ke Rutin (10 poin)<br>Ketika membuka bulan November<br>Maka level di akhir November tetap tercatat Prima |
+| LEVEL-009 | positif | Melihat syarat dan animasi level lain | Diketahui sedang di Riwayat dengan level 1<br>Ketika mengetuk level 5<br>Maka tampil Prima dengan animasinya dan syarat 20 poin<br>Ketika mengetuk level 1<br>Maka kembali ke level sendiri |
+| LEVEL-010 | batas | Animasi dimatikan di pengaturan perangkat | Diketahui perangkat memakai mode kurangi gerakan<br>Ketika membuka Riwayat<br>Maka figur level tetap tampil tapi diam |
+
+## Proses muat dan simpan data
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| DATA-001 | negatif | Server gagal menyimpan centangan | Diketahui sudah login<br>Diketahui Hari ini terbuka dan server sedang bermasalah<br>Ketika mencentang latihan<br>Maka centangan dikembalikan dan muncul pesan belum tersimpan<br>Ketika server normal lagi dan latihan dicentang ulang<br>Maka tersimpan dan pesannya hilang |
+| DATA-002 | negatif | Koneksi terputus saat menyimpan | Diketahui sudah login<br>Diketahui Hari ini terbuka, lalu server tidak bisa dihubungi<br>Ketika mencentang latihan<br>Maka centangan dikembalikan dan muncul pesan untuk cek koneksi |
+| DATA-003 | negatif | Data gagal dimuat lalu dicoba lagi | Diketahui sudah login<br>Diketahui server gagal mengirim data<br>Ketika membuka Hari ini<br>Maka muncul pesan gagal dimuat dengan tombol "Coba lagi"<br>Ketika server normal lagi dan "Coba lagi" ditekan<br>Maka checklist tampil dan pesannya hilang |
+| DATA-004 | batas | Mencentang cepat berturut-turut | Diketahui sudah login<br>Diketahui sedang di hari otot<br>Ketika mencentang 12 gerakan satu per satu tanpa jeda<br>Maka semuanya tersimpan |
+
+## Proses sesi login
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| SESI-001 | negatif | Membuka halaman tanpa login | Maka Hari ini, Jadwal, Riwayat, dan Profil semuanya mengarah ke halaman Masuk |
+| SESI-002 | positif | Keluar dari akun | Diketahui sedang di Profil<br>Ketika menekan Keluar<br>Maka kembali ke halaman Masuk, dan halaman lain minta login lagi<br>Maka cookie lama sudah tidak berlaku walaupun dipasang lagi |
+| SESI-003 | batas | Membuka /logout lewat alamat | Diketahui sudah login<br>Ketika membuka /logout langsung<br>Maka tidak keluar, hanya kembali ke Hari ini |
+| SESI-004 | negatif | Sesi habis saat aplikasi masih terbuka | Diketahui Hari ini terbuka, lalu sesinya kedaluwarsa<br>Ketika mencentang latihan<br>Maka diarahkan ke halaman Masuk dan centangannya tidak tersimpan |
+| SESI-005 | positif | Login bertahan 90 hari | Ketika login lewat halaman Masuk<br>Maka cookie berlaku 90 hari dan tidak bisa dibaca JavaScript |
+| SESI-006 | positif | Data dua akun terpisah | Diketahui Budi dan Ani login di perangkat masing-masing<br>Ketika Budi mencentang latihan hari ini<br>Maka latihan Ani tetap belum selesai |
+| SESI-007 | batas | Ganti akun di perangkat yang sama | Diketahui Budi login dengan latihan hari ini sudah selesai<br>Ketika Budi keluar lalu Ani masuk<br>Maka yang tampil nama dan data Ani |
+
+## Proses tampilan
+
+| ID | Jenis | Skenario | Langkah |
+| --- | --- | --- | --- |
+| TAMPILAN-001 | batas | Terang dan malam mengikuti jam | Diketahui pilihan tampilan masih Otomatis<br>Maka terang dari pukul 05.00 sampai 17.59, malam di luar itu |
+| TAMPILAN-002 | positif | Memilih tampilan sendiri | Diketahui aplikasi terbuka di siang hari<br>Ketika menekan tombol tampilan sampai Malam<br>Maka tampilan malam dipakai dan tetap malam setelah dimuat ulang |
+| TAMPILAN-003 | batas | Semua halaman muat di layar HP kecil | Diketahui lebar layar 320 piksel<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
+| TAMPILAN-004 | batas | Semua halaman muat di layar tablet | Diketahui lebar layar 768 piksel<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |
+| TAMPILAN-005 | batas | Semua halaman muat di layar laptop | Diketahui lebar layar 1280 piksel<br>Maka tidak ada halaman yang bisa digeser ke samping, dan menu utama terlihat |

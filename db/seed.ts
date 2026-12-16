@@ -10,7 +10,7 @@ const DEFAULT_PASSWORD = "abcdedfgh";
 
 const USERS = [
   { name: "Fikri", email: "fikri@menjadisehat.local" },
-  { name: "Istri", email: "istri@menjadisehat.local" },
+  { name: "Zahra", email: "zahra@menjadisehat.local" },
 ];
 
 export async function seed() {
